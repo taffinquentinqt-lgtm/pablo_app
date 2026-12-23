@@ -2,8 +2,8 @@
 
 ## Vercel
 
-- `XAI_API_KEY` configuree uniquement dans les variables d'environnement Vercel.
-- `XAI_MODEL` optionnel, par defaut `grok-4.7`.
+- `GROQ_API_KEY` configuree uniquement dans les variables d'environnement Vercel.
+- `GROQ_MODEL` optionnel, par defaut `openai/gpt-oss-120b`.
 - `OPENAI_API_KEY` conservee pour la generation d'avatar (`api/pablo-avatar.js`).
 - `FIREBASE_PROJECT_ID=pablo-app-f6057` configure pour verrouiller la verification des jetons.
 - `VITE_FIREBASE_APPCHECK_SITE_KEY` optionnel configure apres creation App Check Firebase.
