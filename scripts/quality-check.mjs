@@ -128,6 +128,15 @@ assertContains(app, 'function renderDashboardOverview()', 'Synthèse tableau de 
 assertContains(app, 'pablo-dashboard-overview', 'Synthèse tableau de bord');
 assertContains(firestoreRules, 'affectedKeys().hasOnly', 'Cession : champs de revendication limités');
 assertContains(app, 'careWithoutHistory', 'Rappels sans fausse échéance');
+const dashboardStart = app.indexOf('function renderDashboardOverview()');
+const dashboardEnd = app.indexOf('// TRACKERS QUOTIDIENS', dashboardStart);
+const remindersStart = app.indexOf('function renderReminders()');
+const remindersEnd = app.indexOf('// ÉDUCATION', remindersStart);
+assert.ok(dashboardStart >= 0 && dashboardEnd > dashboardStart, 'Le tableau de bord doit avoir une fonction autonome.');
+assert.ok(!app.slice(dashboardStart, dashboardEnd).includes('careWithoutHistory'), 'Le tableau de bord ne doit pas référencer les rappels locaux.');
+assert.ok(remindersStart >= 0 && remindersEnd > remindersStart, 'Les rappels doivent avoir une fonction autonome.');
+assertContains(app.slice(remindersStart, remindersEnd), 'careWithoutHistory.length > 0', 'Rappels sans historique');
+
 assertContains(app, 'function getTodayIsoDate()', 'Dates locales');
 assertContains(app, 'getTodayIsoDate();', 'Trackers date locale');
 assertContains(indexHtml, 'data-breeder-nav hidden class="pablo-shortcut"', 'Raccourci Pablo Pro restreint');
