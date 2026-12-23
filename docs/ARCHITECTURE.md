@@ -15,7 +15,7 @@ Le choix actuel reste volontairement simple : une app front statique, deployable
 
 - `index.html` : structure de l'interface et styles principaux.
 - `app.js` : orchestration de l'app, etat global, navigation, ecrans metier.
-- `api/pablo-chat.js` : proxy serveur Hey Pablo, cle OpenAI cote serveur, verification Firebase.
+- `api/pablo-chat.js` : proxy serveur Hey Pablo vers xAI Grok, cle XAI_API_KEY cote serveur, verification Firebase.
 - `src/services/pabloChatClient.mjs` : appel client Hey Pablo avec jeton Firebase et timeout.
 - `src/utils/heyPabloFormatting.mjs` : nettoyage et rendu des reponses Hey Pablo.
 - `scripts/quality-check.mjs` : controles automatiques de securite, SEO, PWA et formatage.
@@ -34,7 +34,7 @@ Le choix actuel reste volontairement simple : une app front statique, deployable
 - La demo est accessible sans compte et reste locale.
 - La vraie application demande une connexion Firebase.
 - L'API IA `/api/pablo-chat` exige un jeton Firebase valide.
-- La cle OpenAI reste uniquement cote serveur dans Vercel.
+- La cle XAI_API_KEY du chat et la cle OPENAI_API_KEY de l'avatar restent uniquement cote serveur dans Vercel.
 - Les appels API ne sont jamais caches par le service worker.
 
 ## Flux de donnees
