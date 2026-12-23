@@ -2609,7 +2609,15 @@ async function claimCession(cessionId) {
         const petName = p.name || 'Mon chien';
         const newId = `cession_${cessionId}`;
 
-        if (petsList.some(pet => String(pet.id) === newId)) {
+        const alreadyListed = petsList.some(pet => String(pet.id) === newId);
+        const existingProfile = getLocalData(newId, 'profile', null);
+        if (!alreadyListed) {
+            petsList.push({ id: newId, name: petName });
+            localStorage.setItem('app_pets_list', JSON.stringify(petsList));
+            saveCloudFields({ app_pets_list: petsList, current_pet_id: newId });
+        }
+
+        if (existingProfile) {
             localStorage.removeItem('_pendingCession');
             cleanCessionUrl();
             const existingBanner = document.getElementById('cession-banner');
@@ -2618,10 +2626,6 @@ async function claimCession(cessionId) {
             showToast(`Le carnet de ${petName} est déjà dans votre espace.`, '✅');
             return;
         }
-
-        petsList.push({ id: newId, name: petName });
-        localStorage.setItem('app_pets_list', JSON.stringify(petsList));
-        saveCloudFields({ app_pets_list: petsList, current_pet_id: newId });
 
         let age = 0;
         if (p.birthDate) {
