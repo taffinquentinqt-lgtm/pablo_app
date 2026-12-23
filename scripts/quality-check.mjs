@@ -132,12 +132,12 @@ assertContains(app, 'function getTodayIsoDate()', 'Dates locales');
 assertContains(app, 'getTodayIsoDate();', 'Trackers date locale');
 assertContains(indexHtml, 'data-breeder-nav hidden class="pablo-shortcut"', 'Raccourci Pablo Pro restreint');
 
-assertContains(html, 'id="pablo-dashboard-overview"', 'Synthèse tableau de bord');
+assertContains(indexHtml, 'id="pablo-dashboard-overview"', 'Synthèse tableau de bord');
 
-assertContains(html, 'id="pro-access-gate"', 'Verrou espace éleveur');
-assertContains(html, 'data-breeder-nav hidden', 'Navigation espace éleveur masquée');
-assertContains(rules, "match /breeder_access_requests/{uid}", 'Demandes accès éleveur');
-assertContains(rules, 'request.resource.data.get(\'breederAccess\', false) == resource.data.get(\'breederAccess\', false)', 'Rôle éleveur non modifiable par le client');
+assertContains(indexHtml, 'id="pro-access-gate"', 'Verrou espace éleveur');
+assertContains(indexHtml, 'data-breeder-nav hidden', 'Navigation espace éleveur masquée');
+assertContains(firestoreRules, "match /breeder_access_requests/{uid}", 'Demandes accès éleveur');
+assertContains(firestoreRules, 'request.resource.data.get(\'breederAccess\', false) == resource.data.get(\'breederAccess\', false)', 'Rôle éleveur non modifiable par le client');
 
 const seoPages = [
     'carnet-sante-chien-numerique',
@@ -153,9 +153,9 @@ for (const slug of seoPages) {
     const relPath = `public/blog/${slug}.html`;
     assert.ok(existsSync(path.join(root, relPath)), `${relPath} doit exister.`);
     const html = read(relPath);
-    assertContains(html, '<meta name="description"', relPath);
-    assertContains(html, '<link rel="canonical"', relPath);
-    assertContains(html, 'application/ld+json', relPath);
+    assertContains(indexHtml, '<meta name="description"', relPath);
+    assertContains(indexHtml, '<link rel="canonical"', relPath);
+    assertContains(indexHtml, 'application/ld+json', relPath);
     assertContains(vercel, `/blog/${slug}`, 'vercel.json');
     assertContains(sitemap, `https://www.pablocanin.fr/blog/${slug}`, 'sitemap.xml');
     assertContains(llms, `/blog/${slug}`, 'llms.txt');
