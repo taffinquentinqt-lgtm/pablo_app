@@ -2415,7 +2415,7 @@
                 <li data-breeder-nav hidden onclick="navigateTo('screen-pro')">
                     <i class="fa-solid fa-award"></i> Pablo Pro
                 </li>
-                <li data-breeder-nav hidden onclick="navigateTo('screen-connect')">
+                <li onclick="navigateTo('screen-connect')">
                     <i class="fa-solid fa-handshake"></i> Pablo Connect
                 </li>
             </ul>
@@ -2819,6 +2819,16 @@
                         <p>Centralisez les informations de votre élevage, les documents et le suivi de vos portées.</p>
                         <div class="pablo-page-meta"><span><i class="fa-solid fa-folder-open"></i> Gestion d'élevage</span><span><i class="fa-solid fa-file-shield"></i> Vos données restent privées</span></div>
                     </section>
+                    <div id="pro-access-gate" class="pablo-pro-access-gate" hidden>
+                        <div class="card">
+                            <div class="pablo-pro-access-icon"><i class="fa-solid fa-lock"></i></div>
+                            <span class="pablo-section-kicker">ACCÈS RESTREINT</span>
+                            <h2>Un espace réservé aux éleveurs vérifiés.</h2>
+                            <p>Pablo Pro rassemble les outils de gestion d’élevage. Pour préserver cet espace professionnel, chaque demande d’accès est examinée avant activation.</p>
+                            <p class="pablo-pro-request-status">L’accès est accordé après vérification de votre demande.</p>
+                        </div>
+                    </div>
+
 
                     <!-- Badge MODE ÉLEVEUR -->
                     <div class="breeder-mode-badge">
@@ -3411,16 +3421,6 @@
                         <p>Le point de rencontre entre les propriétaires et les professionnels qui accompagnent les animaux.</p>
                         <div class="pablo-page-meta"><span><i class="fa-solid fa-lock"></i> Partage sur autorisation</span><span><i class="fa-solid fa-user-check"></i> Vous gardez le contrôle</span></div>
                     </section>
-                    <div id="pro-access-gate" class="pablo-pro-access-gate" hidden>
-                        <div class="card">
-                            <div class="pablo-pro-access-icon"><i class="fa-solid fa-lock"></i></div>
-                            <span class="pablo-section-kicker">ACCÈS RESTREINT</span>
-                            <h2>Un espace réservé aux éleveurs vérifiés.</h2>
-                            <p>Pablo Pro rassemble les outils de gestion d’élevage. Pour préserver cet espace professionnel, chaque demande d’accès est examinée avant activation.</p>
-                            <p id="breeder-request-status" class="pablo-pro-request-status" aria-live="polite">L’accès à Pablo Pro est réservé aux éleveurs dont le profil a été vérifié.</p>
-                            <div id="breeder-request-pending" class="pablo-pro-pending" hidden><i class="fa-solid fa-hourglass-half"></i> Demande en cours de vérification</div>
-                        </div>
-                    </div>
                     <div class="pablo-connect-hero">
                         <div class="pablo-connect-symbol"><i class="fa-solid fa-link"></i></div>
                         <div><span class="pablo-section-kicker">CONSTRUIRE LE LIEN</span><h2>Un dossier. Les bons professionnels. Votre accord.</h2><p>Pablo Connect est en cours de construction. L'objectif : vous permettre de trouver des professionnels, de leur adresser une demande et de partager uniquement les informations de votre animal que vous choisissez.</p><span class="pablo-connect-status"><span></span> Préparation de l'espace</span></div>
@@ -3453,7 +3453,7 @@
                     <button class="nav-item" onclick="navigateTo('screen-tools')" aria-label="Outils et souvenirs">
                         <i class="fa-solid fa-toolbox"></i>Outils
                     </button>
-                    <button data-breeder-nav hidden class="nav-item" onclick="navigateTo('screen-connect')" aria-label="Pablo Connect">
+                    <button class="nav-item" onclick="navigateTo('screen-connect')" aria-label="Pablo Connect">
                         <i class="fa-solid fa-handshake"></i>Connect
                     </button>
                 </div>
