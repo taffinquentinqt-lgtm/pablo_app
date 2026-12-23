@@ -2,8 +2,9 @@
 
 ## Vercel
 
-- `OPENAI_API_KEY` configuree uniquement dans les variables d'environnement.
-- `OPENAI_MODEL` optionnel, sinon l'app utilise le modele par defaut du proxy.
+- `XAI_API_KEY` configuree uniquement dans les variables d'environnement Vercel.
+- `XAI_MODEL` optionnel, par defaut `grok-4.7`.
+- `OPENAI_API_KEY` conservee pour la generation d'avatar (`api/pablo-avatar.js`).
 - `FIREBASE_PROJECT_ID=pablo-app-f6057` configure pour verrouiller la verification des jetons.
 - `VITE_FIREBASE_APPCHECK_SITE_KEY` optionnel configure apres creation App Check Firebase.
 - Hey Pablo teste depuis le domaine deploye ou un serveur local autorise, pas depuis `file://`.
