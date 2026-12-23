@@ -30,10 +30,30 @@ service cloud.firestore {
       allow create: if isOwner(uid)
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is number
+        && request.resource.data.keys().hasAll([
+          'uid', 'email', 'displayName', 'kennelName', 'siren',
+          'department', 'activity', 'status', 'createdAt'
+        ])
         && request.resource.data.keys().hasOnly([
           'uid', 'email', 'displayName', 'kennelName', 'siren',
           'department', 'activity', 'status', 'createdAt'
-        ]);
+        ])
+        && request.resource.data.kennelName is string
+        && request.resource.data.kennelName.size() > 0
+        && request.resource.data.kennelName.size() <= 120
+        && request.resource.data.siren is string
+        && request.resource.data.siren.size() <= 20
+        && request.resource.data.department is string
+        && request.resource.data.department.size() > 0
+        && request.resource.data.department.size() <= 80
+        && request.resource.data.activity is string
+        && request.resource.data.activity.size() > 0
+        && request.resource.data.activity.size() <= 160
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 120;
       allow read: if isOwner(uid);
       allow update, delete: if false;
     }
