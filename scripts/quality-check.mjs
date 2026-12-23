@@ -122,6 +122,7 @@ assertContains(app, 'submitBreederAccessRequest', 'Demande accès éleveur');
 assertContains(app, 'runTransaction(db', 'Cession atomique');
 assertContains(app, 'CESSION_ALREADY_CLAIMED', 'Cession sans double attribution');
 assertContains(app, 'cession_${cessionId}', 'Import cession idempotent');
+assertContains(app, "getLocalData(newId, 'profile', null)", 'Reprise import cession interrompu');
 assertContains(firestoreRules, 'request.resource.data.keys().hasAll', 'Validation serveur des demandes éleveur');
 assertContains(firestoreRules, "data.get('breederAccess', false) == true", 'Vérification du rôle éleveur côté Firestore');
 
