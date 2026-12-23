@@ -18,7 +18,8 @@ Le choix actuel reste volontairement simple : une app front statique, deployable
 - `api/pablo-chat.js` : proxy serveur Hey Pablo vers Groq, cle GROQ_API_KEY cote serveur, verification Firebase.
 - `src/services/pabloChatClient.mjs` : appel client Hey Pablo avec jeton Firebase et timeout.
 - `src/utils/heyPabloFormatting.mjs` : nettoyage et rendu des reponses Hey Pablo.
-- `scripts/quality-check.mjs` : controles automatiques de securite, SEO, PWA et formatage.
+- `scripts/quality-check.mjs` : controles automatiques de securite, SEO, PWA, parcours de cession et tableau de bord.
+- `docs/SECURITY_MODEL.md` : modele de roles, validation des eleveurs et protections des cessions.
 - `public/` : pages statiques SEO, PWA, sitemap, service worker public.
 
 ## Fonctions produit critiques
@@ -26,6 +27,9 @@ Le choix actuel reste volontairement simple : une app front statique, deployable
 - Profil sante premium : `profile`, `healthExtras`, score de completude et champs veterinaire, alimentation, alertes, traitements, notes d'urgence.
 - Rappels intelligents : `CARE_RULES` calcule les soins en retard ou bientot dus, puis ajoute les alertes dossier, croquettes, elevage et evenements.
 - Mode urgence : `EMERGENCY_GUIDES` affiche des reflexes de triage prudents et met en avant l'appel veterinaire.
+- Tableau de bord : synthese dynamique du dossier, completude, derniere pesee, historique medical et alertes renseignees.
+- Pablo Pro : espace reserve aux comptes dont le role eleveur est attribue par un processus de confiance. Les demandes sont stockees dans `breeder_access_requests/{uid}`.
+- Cessions : revendication atomique via transaction Firestore et import idempotent pour eviter les doubles attributions.
 - Hey Pablo vers carnet : une reponse peut etre sauvegardee en souvenir ou ajoutee au carnet medical comme note datee.
 - Avatar magique : generation IA via `api/pablo-avatar.js`, reservee aux utilisateurs connectes. La photo est compressee cote client, envoyee a OpenAI uniquement au clic, et la cle reste cote serveur.
 
@@ -33,6 +37,8 @@ Le choix actuel reste volontairement simple : une app front statique, deployable
 
 - La demo est accessible sans compte et reste locale.
 - La vraie application demande une connexion Firebase.
+- Le role `breederAccess` est verifie dans Firestore ; le client ne peut pas se l'attribuer.
+- Les regles Firestore de cette branche ne sont pas automatiquement publiees dans le projet Firebase.
 - L'API IA `/api/pablo-chat` exige un jeton Firebase valide.
 - La cle GROQ_API_KEY du chat et la cle OPENAI_API_KEY de l'avatar restent uniquement cote serveur dans Vercel.
 - Les appels API ne sont jamais caches par le service worker.
