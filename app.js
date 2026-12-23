@@ -1388,18 +1388,6 @@ function renderDashboardOverview() {
     const root = document.getElementById('pablo-dashboard-overview');
     if (!root || !currentPetId) return;
 
-    if (careWithoutHistory.length > 0) {
-        items.push({
-            level: 'gold',
-            icon: 'fa-clipboard-list',
-            title: 'Historique de soins à renseigner',
-            detail: `Aucune date enregistrée pour : ${careWithoutHistory.join(', ')}. Vérifiez le carnet ou les conseils de votre vétérinaire.`,
-            badge: 'À vérifier',
-            badgeClass: 'badge-gold',
-            priority: 3
-        });
-    }
-
     const profileScore = getProfileHealthScore(petProfile, healthExtras);
     const sortedWeights = [...(weightHistory || [])]
         .filter(item => item?.date && Number(item.weight) > 0)
@@ -1614,6 +1602,18 @@ function renderReminders() {
             });
         }
     });
+
+    if (careWithoutHistory.length > 0) {
+        items.push({
+            level: 'gold',
+            icon: 'fa-clipboard-list',
+            title: 'Historique de soins à renseigner',
+            detail: `Aucune date enregistrée pour : ${careWithoutHistory.join(', ')}. Vérifiez le carnet ou les conseils de votre vétérinaire.`,
+            badge: 'À vérifier',
+            badgeClass: 'badge-gold',
+            priority: 3
+        });
+    }
 
     const profileScore = getProfileHealthScore(petProfile, healthExtras);
     if (profileScore.score < 70) {
