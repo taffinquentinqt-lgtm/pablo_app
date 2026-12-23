@@ -119,6 +119,8 @@ assertContains(indexHtml, "La photo est envoyée à OpenAI", 'Consentement avata
 assertContains(indexHtml, 'useMagicAvatarAsProfile()', 'Avatar magique actif');
 assertContains(app, 'applyBreederAccessUI', 'Accès Pablo Pro réservé');
 assertContains(app, 'submitBreederAccessRequest', 'Demande accès éleveur');
+assertContains(app, 'refreshBreederAccess', 'Actualisation du rôle éleveur');
+assertContains(indexHtml, 'id="breeder-access-refresh"', 'Actualisation du rôle éleveur');
 assertContains(app, 'runTransaction(db', 'Cession atomique');
 assertContains(app, 'CESSION_ALREADY_CLAIMED', 'Cession sans double attribution');
 assertContains(app, 'cession_${cessionId}', 'Import cession idempotent');
