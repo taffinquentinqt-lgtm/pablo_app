@@ -37,6 +37,8 @@ Les règles présentes dans ce dépôt sont des règles préparées pour revue. 
 ## Limites actuelles connues
 
 - L'approbation des demandes n'est pas encore automatisée dans l'application : elle nécessite une action d'administration de confiance.
+- Les anciens comptes éleveurs devront recevoir le champ `breederAccess: true` via un processus administratif de confiance avant l'ouverture de Pablo Pro.
+- Les données métier Pro par animal sont encore synchronisées comme champs du document propriétaire `users/{uid}`. Elles restent privées au propriétaire, mais les règles actuelles ne séparent pas chaque champ Pro dans une ressource dédiée. Une migration vers une sous-collection professionnelle est nécessaire avant de prétendre à une isolation Firestore complète de toutes les données Pro.
 - L'application n'expose pas encore de journal d'audit des décisions d'approbation.
 - Les règles de partage de profil existantes doivent être revues avec le parcours réel de consultation avant de modifier leur portée.
 - La détection d'un rôle dans l'interface ne remplace jamais les règles Firestore ni la validation des API serveur.
