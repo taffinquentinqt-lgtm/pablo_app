@@ -202,3 +202,45 @@ button:focus-visible, [role="button"]:focus-visible, input:focus-visible, select
   .pablo-section-date { margin-top:2px; }
   .pablo-reset-trackers { max-width:none; }
 }
+
+/* Consistent editorial headers across product areas */
+.pablo-page-intro {
+  position:relative; margin:4px 0 25px; padding:24px 0 20px;
+  border-bottom:1px solid var(--card-border);
+}
+.pablo-page-intro--compact { margin-bottom:18px; padding-top:12px; }
+.pablo-page-intro h1 {
+  margin:0; color:var(--text); font-family:var(--font-display);
+  font-size:clamp(31px,4vw,43px); line-height:1.04;
+  font-weight:400; letter-spacing:-.04em;
+}
+.pablo-page-intro h1 em { color:var(--gold-light); font-style:italic; }
+.pablo-page-intro p {
+  max-width:680px; margin:9px 0 0; color:var(--text-sub);
+  font-size:13px; line-height:1.7;
+}
+.pablo-title-dot { color:var(--gold-light); }
+.pablo-page-meta {
+  display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:15px;
+}
+.pablo-page-meta span {
+  display:inline-flex; align-items:center; gap:7px;
+  color:var(--text-muted); font-size:10px;
+}
+.pablo-page-meta i { color:var(--gold-light); }
+#screen-chat .chat-wrapper { border-radius:18px; overflow:hidden; }
+#screen-chat .chat-safety-note {
+  margin-top:12px; padding:11px 14px; border-radius:12px;
+  border:1px solid var(--gold-border); background:var(--gold-dim);
+}
+#screen-pro .breeder-mode-badge { margin-bottom:14px; }
+#screen-pro .pro-tabs {
+  position:sticky; top:0; z-index:4; padding:8px 0;
+  background:var(--bg); backdrop-filter:blur(12px);
+}
+@media(max-width:700px) {
+  .pablo-page-intro { padding:18px 0 16px; margin-bottom:18px; }
+  .pablo-page-intro h1 { font-size:34px; }
+  .pablo-page-meta { gap:8px 12px; }
+  #screen-pro .pro-tabs { position:static; }
+}
