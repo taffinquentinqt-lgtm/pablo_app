@@ -278,7 +278,9 @@ button:focus-visible, [role="button"]:focus-visible, input:focus-visible, select
 .pablo-pro-access-gate p,
 .pablo-breeder-request-card > p { color: var(--text-sub); line-height: 1.65; }
 .pablo-pro-request-status { margin-top: 12px; color: var(--gold-light); font-size: 13px; }
-.pablo-pro-pending { margin-top: 12px; color: var(--gold-light); font-size: 13px; }
+.pablo-pro-pending { margin-top: 12px; color: var(--gold-light); font-size: 13px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.pablo-pro-pending[hidden] { display:none; }
+.pablo-pro-pending button { flex-shrink:0; }
 .pablo-breeder-request-card form { display: grid; gap: 16px; margin-top: 16px; }
 .pablo-breeder-request-card form button { justify-self: start; }
 @media (max-width: 640px) {
