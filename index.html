@@ -2506,8 +2506,17 @@
                         <div id="breed-advice-content" class="breed-advice-content"></div>
                     </div>
 
+                    <section class="pablo-section-heading" aria-label="Suivi quotidien">
+                        <div>
+                            <span class="pablo-section-kicker">VOTRE QUOTIDIEN</span>
+                            <h2>Les essentiels du jour</h2>
+                            <p>Un aperçu simple des habitudes à suivre.</p>
+                        </div>
+                        <span class="pablo-section-date"><i class="fa-regular fa-calendar"></i> Aujourd'hui</span>
+                    </section>
+
                     <!-- Daily trackers -->
-                    <div class="g2" style="margin-bottom:8px;">
+                    <div class="g2 pablo-daily-trackers" style="margin-bottom:8px;">
                         <div class="stat-card">
                             <div>
                                 <div class="stat-label">Hydratation <span class="tooltip-wrap"><span class="tooltip-icon">?</span><span class="tooltip-box">Objectif : 50 à 70 ml par kg de poids corporel par jour. Augmentez par temps chaud ou après l'effort.</span></span></div>
@@ -2537,9 +2546,27 @@
                             </div>
                         </div>
                     </div>
-                    <button class="btn btn-outline btn-full btn-sm" onclick="resetDailyTrackers()" style="margin-bottom:22px;">
+                    <button class="btn btn-outline btn-full btn-sm pablo-reset-trackers" onclick="resetDailyTrackers()" style="margin-bottom:22px;">
                         <i class="fa-solid fa-rotate-left"></i> Réinitialiser les trackers
                     </button>
+
+                    <section class="pablo-shortcuts" aria-label="Accès rapides">
+                        <button class="pablo-shortcut" type="button" onclick="navigateTo('screen-carnet')">
+                            <span class="pablo-shortcut-icon"><i class="fa-solid fa-notes-medical"></i></span>
+                            <span><strong>Suivi santé</strong><small>Consulter le carnet</small></span>
+                            <i class="fa-solid fa-arrow-up-right-from-square pablo-shortcut-arrow"></i>
+                        </button>
+                        <button class="pablo-shortcut" type="button" onclick="navigateTo('screen-chat')">
+                            <span class="pablo-shortcut-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                            <span><strong>Demander à Pablo</strong><small>Obtenir un conseil</small></span>
+                            <i class="fa-solid fa-arrow-up-right-from-square pablo-shortcut-arrow"></i>
+                        </button>
+                        <button class="pablo-shortcut" type="button" onclick="navigateTo('screen-pro')">
+                            <span class="pablo-shortcut-icon"><i class="fa-solid fa-paw"></i></span>
+                            <span><strong>Espace Pro</strong><small>Gérer votre élevage</small></span>
+                            <i class="fa-solid fa-arrow-up-right-from-square pablo-shortcut-arrow"></i>
+                        </button>
+                    </section>
 
                     <div class="section-sep">
                         <span class="section-sep-text"><i class="fa-solid fa-calendar-check"></i> Agenda &amp; Rappels</span>
