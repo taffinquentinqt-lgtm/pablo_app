@@ -667,7 +667,11 @@ function getProfileHealthScore(profile = petProfile, extras = healthExtras) {
 }
 
 function getTodayIsoDate() {
-    return new Date().toISOString().split('T')[0];
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
 }
 
 function getAgeMonthsFromBirthDate(value) {
@@ -1325,6 +1329,7 @@ window.addNewWeight = function() {
     updateWeightUI();
     renderWeightChart();
     document.getElementById('weight-input').value = '';
+    renderDashboardOverview();
 };
 
 function renderWeightChart() {
@@ -1382,6 +1387,18 @@ function renderWeightChart() {
 function renderDashboardOverview() {
     const root = document.getElementById('pablo-dashboard-overview');
     if (!root || !currentPetId) return;
+
+    if (careWithoutHistory.length > 0) {
+        items.push({
+            level: 'gold',
+            icon: 'fa-clipboard-list',
+            title: 'Historique de soins à renseigner',
+            detail: `Aucune date enregistrée pour : ${careWithoutHistory.join(', ')}. Vérifiez le carnet ou les conseils de votre vétérinaire.`,
+            badge: 'À vérifier',
+            badgeClass: 'badge-gold',
+            priority: 3
+        });
+    }
 
     const profileScore = getProfileHealthScore(petProfile, healthExtras);
     const sortedWeights = [...(weightHistory || [])]
@@ -1450,7 +1467,7 @@ function renderDashboardOverview() {
 // TRACKERS QUOTIDIENS
 // ==========================================
 function initDailyTrackers() {
-    const today = new Date().toISOString().split('T')[0];
+    const today = getTodayIsoDate();
     dailyTrackers = getLocalData(currentPetId, 'daily', { water: 0, walk: 0, date: today });
     if (dailyTrackers.date !== today) {
         dailyTrackers = { water: 0, walk: 0, date: today };
@@ -1495,6 +1512,7 @@ window.addMedicalEvent = function() {
     renderMedicalHistory();
     renderReminders();
     document.getElementById('event-date').value = '';
+    renderDashboardOverview();
     showToast(`${type} enregistré !`, '✅');
 };
 
@@ -1519,6 +1537,7 @@ window.clearMedicalHistory = function() {
         saveLocalData(currentPetId, 'medical', medicalEvents);
         renderMedicalHistory();
         renderReminders();
+        renderDashboardOverview();
     });
 };
 
@@ -1564,17 +1583,22 @@ function renderReminders() {
     const today = new Date();
     const items = [];
 
+    const careWithoutHistory = [];
     Object.entries(CARE_RULES).forEach(([type, rule]) => {
         const lastDate = getLastCareDate(type);
-        const daysSince = lastDate ? getDaysBetween(today, lastDate) : null;
-        const daysLeft = lastDate ? rule.days - daysSince : -1;
-        if (!lastDate || daysLeft < 0) {
+        if (!lastDate) {
+            careWithoutHistory.push(type);
+            return;
+        }
+        const daysSince = getDaysBetween(today, lastDate);
+        const daysLeft = rule.days - daysSince;
+        if (daysLeft < 0) {
             items.push({
                 level: 'danger',
                 icon: rule.icon,
-                title: `${type} requis`,
-                detail: `Dernier acte : ${lastDate ? lastDate.toLocaleDateString('fr-FR') : 'jamais'}`,
-                badge: 'A faire',
+                title: `${type} à vérifier`,
+                detail: `Dernier acte enregistré : ${lastDate.toLocaleDateString('fr-FR')}`,
+                badge: 'En retard',
                 badgeClass: 'badge-danger',
                 priority: 1
             });
@@ -2158,6 +2182,7 @@ window.saveEmergencyContacts = function() {
     };
     saveLocalData(currentPetId, 'healthExtras', healthExtras);
     refreshEmergencySummary();
+    renderDashboardOverview();
 };
 
 window.updateKibbleDaysAlert = function updateKibbleDaysAlert() {
