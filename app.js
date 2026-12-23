@@ -150,6 +150,87 @@ let healthExtras = {};
 let proHistory = { heats: [], matings: [] };
 let memoriesList = [];
 let gamification = { streak: 0, lastLogin: null, badges: [] };
+let breederAccess = false;
+let breederRequestStatus = 'none';
+
+function applyBreederAccessUI() {
+    const proScreen = document.getElementById('screen-pro');
+    if (proScreen) {
+        proScreen.querySelectorAll(':scope > *').forEach((element) => {
+            const isIntro = element.classList.contains('pablo-page-intro');
+            const isGate = element.id === 'pro-access-gate';
+            if (!isIntro && !isGate) element.hidden = !breederAccess;
+            if (isGate) element.hidden = breederAccess;
+        });
+    }
+
+    document.querySelectorAll('[data-breeder-nav]').forEach((element) => {
+        element.hidden = !breederAccess;
+    });
+
+    const requestStatus = document.getElementById('breeder-request-status');
+    if (requestStatus) {
+        const messages = {
+            none: 'L’accès à Pablo Pro est réservé aux éleveurs dont le profil a été vérifié.',
+            pending: 'Votre demande a bien été envoyée. Elle est en attente de vérification.',
+            approved: 'Votre accès éleveur est activé.'
+        };
+        requestStatus.textContent = messages[breederRequestStatus] || messages.none;
+        requestStatus.dataset.state = breederRequestStatus;
+    }
+
+    const requestForm = document.getElementById('breeder-access-request-form');
+    if (requestForm) requestForm.hidden = breederRequestStatus === 'pending' || breederAccess;
+    const pendingNote = document.getElementById('breeder-request-pending');
+    if (pendingNote) pendingNote.hidden = breederRequestStatus !== 'pending' || breederAccess;
+}
+
+window.submitBreederAccessRequest = async function(event) {
+    event?.preventDefault();
+    const user = auth.currentUser;
+    if (!user) {
+        showToast('Connectez-vous pour demander l’accès éleveur.', '🔒', 'error');
+        return;
+    }
+    if (breederAccess) {
+        showToast('Votre accès Pablo Pro est déjà actif.', '✅');
+        return;
+    }
+
+    const kennelName = document.getElementById('breeder-request-kennel')?.value.trim() || '';
+    const siren = document.getElementById('breeder-request-siren')?.value.trim() || '';
+    const department = document.getElementById('breeder-request-department')?.value.trim() || '';
+    const activity = document.getElementById('breeder-request-activity')?.value.trim() || '';
+
+    if (!kennelName || !department || !activity) {
+        showToast('Renseignez le nom de l’élevage, le département et votre activité.', '⚠️', 'error');
+        return;
+    }
+
+    const submit = document.getElementById('breeder-request-submit');
+    if (submit) { submit.disabled = true; submit.textContent = 'Envoi…'; }
+    try {
+        await setDoc(doc(db, 'breeder_access_requests', user.uid), {
+            uid: user.uid,
+            email: user.email || '',
+            displayName: user.displayName || '',
+            kennelName,
+            siren,
+            department,
+            activity,
+            status: 'pending',
+            createdAt: Date.now()
+        });
+        breederRequestStatus = 'pending';
+        applyBreederAccessUI();
+        showToast('Demande envoyée. Elle sera vérifiée avant activation.', '✅');
+    } catch (error) {
+        console.error('Demande accès éleveur impossible :', error);
+        showToast('Impossible d’envoyer la demande. Réessayez plus tard.', '⚠️', 'error');
+    } finally {
+        if (submit) { submit.disabled = false; submit.textContent = 'Envoyer ma demande'; }
+    }
+};
 
 let weightChartInstance = null;
 
@@ -312,6 +393,9 @@ onAuthStateChanged(auth, async (user) => {
             const userDocRef = doc(db, "users", user.uid);
             const userDoc    = await getDoc(userDocRef);
             const cloudData  = userDoc.exists() ? userDoc.data() : null;
+            breederAccess = cloudData?.breederAccess === true;
+            const breederRequest = await getDoc(doc(db, 'breeder_access_requests', user.uid));
+            breederRequestStatus = breederAccess ? 'approved' : (breederRequest.exists() ? (breederRequest.data()?.status || 'pending') : 'none');
             const loadCloud  = () => loadCloudDataIntoLocalStorage(cloudData);
 
             if (prevUid === user.uid) {
@@ -332,6 +416,7 @@ onAuthStateChanged(auth, async (user) => {
         if (typeof window.clarity === 'function')
             window.clarity('identify', user.uid, undefined, undefined, user.displayName || user.email || '');
 
+        applyBreederAccessUI();
         initApp();
 
         if (mainApp) {
@@ -342,6 +427,9 @@ onAuthStateChanged(auth, async (user) => {
         const _pending = localStorage.getItem('_pendingCession');
         if (_pending) claimCession(_pending);
     } else {
+        breederAccess = false;
+        breederRequestStatus = 'none';
+        applyBreederAccessUI();
         if (hasDemoAccess()) {
             showMainApp();
         } else {
@@ -1887,6 +1975,10 @@ window.askPreset = function(questionText) {
 // NAVIGATION
 // ==========================================
 window.navigateTo = function(screenId) {
+    if (screenId === 'screen-pro' && !breederAccess) {
+        showToast('Pablo Pro est réservé aux éleveurs vérifiés.', '🔒', 'error');
+        screenId = 'screen-profile';
+    }
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     const target = document.getElementById(screenId);
     if (target) target.classList.add('active');
