@@ -20,6 +20,7 @@ Le choix actuel reste volontairement simple : une app front statique, deployable
 - `src/utils/heyPabloFormatting.mjs` : nettoyage et rendu des reponses Hey Pablo.
 - `scripts/quality-check.mjs` : controles automatiques de securite, SEO, PWA, parcours de cession et tableau de bord.
 - `docs/SECURITY_MODEL.md` : modele de roles, validation des eleveurs et protections des cessions.
+- `docs/RELEASE_CHECKLIST.md` : controles a realiser avant publication du code et des regles Firebase.
 - `public/` : pages statiques SEO, PWA, sitemap, service worker public.
 
 ## Fonctions produit critiques
