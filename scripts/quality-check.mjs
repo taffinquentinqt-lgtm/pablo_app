@@ -123,6 +123,7 @@ assertContains(app, 'runTransaction(db', 'Cession atomique');
 assertContains(app, 'CESSION_ALREADY_CLAIMED', 'Cession sans double attribution');
 assertContains(app, 'cession_${cessionId}', 'Import cession idempotent');
 assertContains(firestoreRules, 'request.resource.data.keys().hasAll', 'Validation serveur des demandes éleveur');
+assertContains(firestoreRules, "data.get('breederAccess', false) == true", 'Vérification du rôle éleveur côté Firestore');
 
 assertContains(app, 'function renderDashboardOverview()', 'Synthèse tableau de bord');
 assertContains(app, 'pablo-dashboard-overview', 'Synthèse tableau de bord');
