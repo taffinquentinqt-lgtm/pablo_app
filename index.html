@@ -1648,6 +1648,10 @@
         }
         .nav-item i { font-size: 18px; }
         .nav-item.active { color: var(--gold); }
+        @media (max-width: 380px) {
+            .nav-item { font-size: 8px; letter-spacing: 0; }
+            .nav-item i { font-size: 16px; }
+        }
 
         /* ============================================================
            TOAST
@@ -3423,6 +3427,9 @@
                     </button>
                     <button class="nav-item" onclick="navigateTo('screen-tools')" aria-label="Outils et souvenirs">
                         <i class="fa-solid fa-toolbox"></i>Outils
+                    </button>
+                    <button class="nav-item" onclick="navigateTo('screen-connect')" aria-label="Pablo Connect">
+                        <i class="fa-solid fa-handshake"></i>Connect
                     </button>
                 </div>
             </nav>
