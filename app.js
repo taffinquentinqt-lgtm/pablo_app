@@ -1903,6 +1903,7 @@ window.navigateTo = function(screenId) {
         'screen-carnet':  "Santé & carnet",
         'screen-chat':   "Assistant Pablo",
         'screen-pro':     "Pablo Pro",
+        'screen-connect': "Pablo Connect",
         'screen-tools':   "Outils & souvenirs",
         'screen-profile': "Configuration du Profil"
     };
