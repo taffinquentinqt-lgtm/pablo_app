@@ -166,6 +166,7 @@ function applyBreederAccessUI() {
 
     document.querySelectorAll('[data-breeder-nav]').forEach((element) => {
         element.hidden = !breederAccess;
+        element.style.display = breederAccess ? '' : 'none';
     });
 
     const requestStatus = document.getElementById('breeder-request-status');
