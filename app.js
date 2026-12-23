@@ -878,6 +878,7 @@ function loadCurrentPetData() {
     initMemories();
     initGamification();
     initRegistre();
+    renderDashboardOverview();
 }
 
 window.deleteCurrentPet = function() {
@@ -1372,6 +1373,77 @@ function renderWeightChart() {
             }
         }
     });
+}
+
+
+// ==========================================
+// TABLEAU DE BORD — SYNTHÈSE DU DOSSIER ANIMAL
+// ==========================================
+function renderDashboardOverview() {
+    const root = document.getElementById('pablo-dashboard-overview');
+    if (!root || !currentPetId) return;
+
+    const profileScore = getProfileHealthScore(petProfile, healthExtras);
+    const sortedWeights = [...(weightHistory || [])]
+        .filter(item => item?.date && Number(item.weight) > 0)
+        .sort((a, b) => new Date(a.date) - new Date(b.date));
+    const latestWeight = sortedWeights[sortedWeights.length - 1] || null;
+    const previousWeight = sortedWeights.length > 1 ? sortedWeights[sortedWeights.length - 2] : null;
+    const weightDelta = latestWeight && previousWeight
+        ? Number(latestWeight.weight) - Number(previousWeight.weight)
+        : null;
+    const latestMedical = [...(medicalEvents || [])]
+        .filter(item => item?.date)
+        .sort((a, b) => new Date(b.date) - new Date(a.date))[0] || null;
+    const healthAlerts = [
+        healthExtras?.allergies ? 'Allergies' : '',
+        healthExtras?.chronicConditions ? 'Suivi chronique' : '',
+        healthExtras?.recurringTreatment ? 'Traitement régulier' : ''
+    ].filter(Boolean);
+    const vetKnown = Boolean(healthExtras?.vetName || healthExtras?.vetPhone);
+    const weightLabel = latestWeight
+        ? `${Number(latestWeight.weight).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} kg`
+        : 'À renseigner';
+    const weightDate = latestWeight ? formatDateFr(latestWeight.date) : 'Aucune pesée enregistrée';
+    const trendLabel = weightDelta === null
+        ? 'Tendance non disponible'
+        : `${weightDelta > 0 ? '+' : ''}${weightDelta.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} kg depuis la pesée précédente`;
+    const profileHint = profileScore.score >= 85
+        ? 'Votre dossier contient les principaux repères.'
+        : `À compléter : ${profileScore.missing.slice(0, 3).join(', ')}`;
+    const alertMarkup = healthAlerts.length
+        ? `<span class="pablo-dashboard-alert"><i class="fa-solid fa-triangle-exclamation"></i> ${healthAlerts.map(escHtml).join(' · ')}</span>`
+        : '<span class="pablo-dashboard-muted"><i class="fa-solid fa-circle-check"></i> Aucun signalement renseigné</span>';
+
+    root.innerHTML = `
+        <section class="pablo-dashboard-card" aria-label="Synthèse du dossier de santé">
+            <div class="pablo-dashboard-card-head">
+                <div><span class="pablo-section-kicker">LE DOSSIER DE ${escHtml(petProfile.name || 'VOTRE ANIMAL')}</span><h2>Ses repères de santé</h2><p>Un aperçu fondé sur les informations enregistrées dans son carnet.</p></div>
+                <button type="button" class="pablo-dashboard-link" onclick="navigateTo('screen-carnet')">Ouvrir le carnet <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+            </div>
+            <div class="pablo-dashboard-grid">
+                <article class="pablo-dashboard-metric pablo-dashboard-profile">
+                    <div class="pablo-dashboard-metric-label"><i class="fa-solid fa-clipboard-check"></i> Profil renseigné</div>
+                    <div class="pablo-dashboard-progress-row"><strong>${profileScore.score}%</strong><span>${profileScore.completed}/${profileScore.total} repères</span></div>
+                    <div class="pablo-dashboard-progress" role="progressbar" aria-label="Complétude du profil" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${profileScore.score}"><span style="width:${profileScore.score}%"></span></div>
+                    <p>${escHtml(profileHint)}</p>
+                    <button type="button" class="pablo-dashboard-text-link" onclick="navigateTo('screen-profile')">Compléter son profil <i class="fa-solid fa-arrow-right"></i></button>
+                </article>
+                <article class="pablo-dashboard-metric">
+                    <div class="pablo-dashboard-metric-label"><i class="fa-solid fa-weight-scale"></i> Dernière pesée</div>
+                    <strong class="pablo-dashboard-value">${weightLabel}</strong>
+                    <p>${escHtml(weightDate)}</p>
+                    <span class="pablo-dashboard-muted">${escHtml(trendLabel)}</span>
+                </article>
+                <article class="pablo-dashboard-metric">
+                    <div class="pablo-dashboard-metric-label"><i class="fa-solid fa-notes-medical"></i> Carnet médical</div>
+                    <strong class="pablo-dashboard-value">${(medicalEvents || []).length} acte${(medicalEvents || []).length > 1 ? 's' : ''}</strong>
+                    <p>${latestMedical ? `Dernier : ${escHtml(latestMedical.type || 'Acte')} · ${escHtml(formatDateFr(latestMedical.date))}` : 'Aucun acte enregistré'}</p>
+                    <span class="pablo-dashboard-muted">${vetKnown ? 'Vétérinaire renseigné' : 'Vétérinaire à renseigner'}</span>
+                </article>
+            </div>
+            <div class="pablo-dashboard-alert-row">${alertMarkup}<span class="pablo-dashboard-muted">Les informations affichées proviennent de votre saisie.</span></div>
+        </section>`;
 }
 
 // ==========================================
