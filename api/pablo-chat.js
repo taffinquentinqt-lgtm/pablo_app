@@ -4,6 +4,8 @@ import { createVerify } from "node:crypto";
 const FIREBASE_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "pablo-app-f6057";
 const FIREBASE_ISSUER = `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`;
 const GOOGLE_CERTS_URL = "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
+const XAI_API_URL = "https://api.x.ai/v1/chat/completions";
+const DEFAULT_XAI_MODEL = "grok-4.7";
 const ALLOWED_ORIGINS = new Set([
     "https://www.pablocanin.fr",
     "https://pablocanin.fr",
@@ -201,8 +203,8 @@ export default async function handler(req, res) {
         const firebaseUser = await verifyFirebaseUser(req);
         enforceRateLimit(firebaseUser.sub);
 
-        if (!process.env.OPENAI_API_KEY) {
-            return res.status(500).json({ error: "La variable OPENAI_API_KEY n'est pas configuree cote serveur." });
+        if (!process.env.XAI_API_KEY) {
+            return res.status(500).json({ error: "La variable XAI_API_KEY n'est pas configuree dans Vercel." });
         }
 
         const body = normalizeBody(req);
@@ -211,14 +213,18 @@ export default async function handler(req, res) {
             return res.status(400).json({ error: "Messages manquants." });
         }
 
-        const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        const requestedModel = typeof body.model === "string" && /^grok-[a-zA-Z0-9._-]{1,60}$/.test(body.model)
+            ? body.model
+            : (process.env.XAI_MODEL || DEFAULT_XAI_MODEL);
+
+        const response = await fetch(XAI_API_URL, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`
+                "Authorization": `Bearer ${process.env.XAI_API_KEY}`
             },
             body: JSON.stringify({
-                model: process.env.OPENAI_MODEL || "gpt-5.4-mini",
+                model: requestedModel,
                 messages: [
                     { role: "system", content: SERVER_SYSTEM_PROMPT },
                     ...safeMessages
