@@ -42,3 +42,4 @@ Les règles présentes dans ce dépôt sont des règles préparées pour revue. 
 - L'application n'expose pas encore de journal d'audit des décisions d'approbation.
 - Les règles de partage de profil existantes doivent être revues avec le parcours réel de consultation avant de modifier leur portée.
 - La détection d'un rôle dans l'interface ne remplace jamais les règles Firestore ni la validation des API serveur.
+- L'audit npm du 23 décembre 2026 signale 10 vulnérabilités dans l'arbre installé (1 modérée, 7 élevées, 2 critiques). Certaines corrections sont disponibles via des mises à jour mineures, mais Firebase demande un passage majeur vers 13.x. Ne pas appliquer une mise à niveau majeure sans vérifier les parcours Auth, Firestore, Messaging et le build. Dependabot est activé pour proposer les mises à jour.
