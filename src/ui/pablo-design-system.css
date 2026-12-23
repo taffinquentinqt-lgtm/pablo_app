@@ -286,3 +286,38 @@ button:focus-visible, [role="button"]:focus-visible, input:focus-visible, select
     .pablo-pro-access-gate h2 { font-size: 25px; }
     .pablo-breeder-request-card form button { width: 100%; }
 }
+
+
+/* Tableau de bord — synthèse santé */
+.pablo-dashboard-card {
+    margin: 0 0 28px; padding: 24px; border: 1px solid var(--card-border);
+    border-radius: 18px; background: var(--card);
+}
+.pablo-dashboard-card-head { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; margin-bottom:20px; }
+.pablo-dashboard-card-head h2 { margin:5px 0 4px; color:var(--text); font:600 27px 'Cormorant Garamond',serif; }
+.pablo-dashboard-card-head p { margin:0; color:var(--text-muted); font-size:12px; line-height:1.5; }
+.pablo-dashboard-link,.pablo-dashboard-text-link { border:0; background:transparent; color:var(--gold-light); font:600 12px 'Outfit',sans-serif; cursor:pointer; white-space:nowrap; }
+.pablo-dashboard-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.pablo-dashboard-metric { min-width:0; padding:16px; border:1px solid var(--card-border); border-radius:13px; background:var(--bg-alt); }
+.pablo-dashboard-metric-label { display:flex; align-items:center; gap:8px; color:var(--text-muted); font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
+.pablo-dashboard-metric-label i { color:var(--gold-light); }
+.pablo-dashboard-value { display:block; margin:13px 0 3px; color:var(--text); font:600 25px 'Cormorant Garamond',serif; }
+.pablo-dashboard-metric p { min-height:18px; margin:0 0 8px; color:var(--text-sub); font-size:12px; line-height:1.5; }
+.pablo-dashboard-muted { color:var(--text-muted); font-size:11px; line-height:1.5; }
+.pablo-dashboard-progress-row { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:12px 0 8px; }
+.pablo-dashboard-progress-row strong { color:var(--text); font:600 25px 'Cormorant Garamond',serif; }
+.pablo-dashboard-progress-row span { color:var(--text-muted); font-size:11px; }
+.pablo-dashboard-progress { height:6px; overflow:hidden; border-radius:10px; background:var(--bg-elevated); }
+.pablo-dashboard-progress span { display:block; height:100%; border-radius:inherit; background:var(--gold); transition:width .25s ease; }
+.pablo-dashboard-profile p { margin-top:9px; }
+.pablo-dashboard-text-link { padding:0; white-space:normal; }
+.pablo-dashboard-alert-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-top:15px; padding-top:14px; border-top:1px solid var(--card-border); }
+.pablo-dashboard-alert { color:var(--warning); font-size:12px; font-weight:600; }
+.pablo-dashboard-alert i { margin-right:5px; }
+.pablo-dashboard-alert-row .pablo-dashboard-muted i { color:var(--success); }
+@media(max-width:760px) {
+    .pablo-dashboard-card { padding:17px; }
+    .pablo-dashboard-card-head { flex-direction:column; gap:10px; }
+    .pablo-dashboard-grid { grid-template-columns:1fr; }
+    .pablo-dashboard-metric { padding:14px; }
+}
