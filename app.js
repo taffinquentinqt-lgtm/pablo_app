@@ -14,7 +14,7 @@ const DEMO_MODE_KEY = "pablo_demo_mode";
 const CLOUD_PENDING_KEY = "pablo_pending_cloud_writes";
 const CLOUD_SYNC_META_KEY = "pablo_cloud_sync_meta";
 const CLOUD_SYNC_DEBOUNCE_MS = 650;
-const GROK_MODEL = "grok-4.7";
+const GROQ_MODEL = "openai/gpt-oss-120b";
 const APP_CHECK_SITE_KEY = import.meta.env?.VITE_FIREBASE_APPCHECK_SITE_KEY || "";
 const IS_FILE_PREVIEW = window.location.protocol === 'file:';
 const IS_LOCAL_PREVIEW = !IS_FILE_PREVIEW && (
@@ -56,7 +56,7 @@ async function pabloChat(messages) {
     if (IS_FILE_PREVIEW) {
         throw new Error("Ouvrez Pablo via le site en ligne ou le serveur local pour utiliser Hey Pablo.");
     }
-    return callPabloChat({ auth, apiUrl: PABLO_CHAT_API_URL, model: GROK_MODEL, messages });
+    return callPabloChat({ auth, apiUrl: PABLO_CHAT_API_URL, model: GROQ_MODEL, messages });
 }
 
 async function pabloAvatar(imageDataUrl, style) {
