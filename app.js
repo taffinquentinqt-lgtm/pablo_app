@@ -3,7 +3,7 @@ import "./src/ui/pablo-design-system.css";
 // --- IMPORTS FIREBASE & CLOUD FIRESTORE ---
 import { initializeApp } from "firebase/app";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail } from "firebase/auth";
-import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteField } from "firebase/firestore";
+import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteField, runTransaction } from "firebase/firestore";
 import { getMessaging, getToken } from "firebase/messaging";
 import { callPabloChat } from "./src/services/pabloChatClient.mjs";
 import { callPabloAvatar } from "./src/services/pabloAvatarClient.mjs";
@@ -2586,21 +2586,39 @@ async function showPendingCessionBanner(cessionId) {
 async function claimCession(cessionId) {
     if (!cessionId || !auth.currentUser) return;
     try {
-        const ref  = doc(db, 'cessions', cessionId);
-        const snap = await getDoc(ref);
-        if (!snap.exists()) { localStorage.removeItem('_pendingCession'); cleanCessionUrl(); return; }
-        const d = snap.data() || {};
-
-        if (d.claimed) {
-            showToast("Ce carnet a déjà été récupéré.", "⚠️", "error");
-            localStorage.removeItem('_pendingCession'); cleanCessionUrl();
-            return;
-        }
+        const ref = doc(db, 'cessions', cessionId);
+        const currentUid = auth.currentUser.uid;
+        const d = await runTransaction(db, async (transaction) => {
+            const snap = await transaction.get(ref);
+            if (!snap.exists()) throw new Error('CESSION_NOT_FOUND');
+            const data = snap.data() || {};
+            if (data.claimed === true && data.claimedBy !== currentUid) {
+                throw new Error('CESSION_ALREADY_CLAIMED');
+            }
+            if (data.claimed !== true) {
+                transaction.update(ref, {
+                    claimed: true,
+                    claimedBy: currentUid,
+                    claimedAt: Date.now()
+                });
+            }
+            return data;
+        });
 
         const p = d.puppy || {};
         const petName = p.name || 'Mon chien';
+        const newId = `cession_${cessionId}`;
 
-        const newId = 'pet_' + Date.now();
+        if (petsList.some(pet => String(pet.id) === newId)) {
+            localStorage.removeItem('_pendingCession');
+            cleanCessionUrl();
+            const existingBanner = document.getElementById('cession-banner');
+            if (existingBanner) existingBanner.remove();
+            switchPet(newId);
+            showToast(`Le carnet de ${petName} est déjà dans votre espace.`, '✅');
+            return;
+        }
+
         petsList.push({ id: newId, name: petName });
         localStorage.setItem('app_pets_list', JSON.stringify(petsList));
         saveCloudFields({ app_pets_list: petsList, current_pet_id: newId });
@@ -2625,7 +2643,7 @@ async function claimCession(cessionId) {
         saveLocalData(newId, 'medical',      importedActs);
 
         saveLocalData(newId, 'education',    {});
-        saveLocalData(newId, 'daily',        { water: 0, walk: 0, date: new Date().toISOString().split('T')[0] });
+        saveLocalData(newId, 'daily',        { water: 0, walk: 0, date: getTodayIsoDate() });
         saveLocalData(newId, 'chat',         [{ sender: 'bot', text: `Wouf ! Je suis l'assistant de ${petName}. Comment puis-je aider ?` }]);
         saveLocalData(newId, 'budget',       []);
         saveLocalData(newId, 'proData',      { gender: p.sex || 'Non spécifié', chip: p.chip || '', lof: '', pedigree: '', breederAffixe: d.breeder?.affixe || '', sire: p.sire || '', dam: p.dam || '' });
@@ -2635,10 +2653,6 @@ async function claimCession(cessionId) {
         saveLocalData(newId, 'proHistory',   { heats: [], matings: [] });
         saveLocalData(newId, 'memories',     []);
         saveLocalData(newId, 'gamification', { streak: 0, lastLogin: null, badges: [] });
-
-        try {
-            await updateDoc(ref, { claimed: true, claimedBy: auth.currentUser.uid, claimedAt: Date.now() });
-        } catch (e) { console.warn('Maj claim (non bloquant) :', e); }
 
         localStorage.removeItem('_pendingCession');
         cleanCessionUrl();
