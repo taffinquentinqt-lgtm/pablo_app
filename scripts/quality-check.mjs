@@ -146,7 +146,7 @@ assertContains(app, 'getTodayIsoDate();', 'Trackers date locale');
 assertContains(indexHtml, 'data-breeder-nav hidden class="pablo-shortcut"', 'Raccourci Pablo Pro restreint');
 
 assertContains(indexHtml, 'id="pablo-dashboard-overview"', 'Synthèse tableau de bord');
-assertContains(indexHtml, 'Les échéances sont des repères d'organisation', 'Prudence des rappels santé');
+assertContains(indexHtml, "Les échéances sont des repères d'organisation", 'Prudence des rappels santé');
 
 assertContains(indexHtml, 'id="pro-access-gate"', 'Verrou espace éleveur');
 assertContains(indexHtml, 'data-breeder-nav hidden', 'Navigation espace éleveur masquée');
