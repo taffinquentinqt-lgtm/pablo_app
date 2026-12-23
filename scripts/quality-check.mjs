@@ -119,6 +119,11 @@ assertContains(indexHtml, "La photo est envoyée à OpenAI", 'Consentement avata
 assertContains(indexHtml, 'useMagicAvatarAsProfile()', 'Avatar magique actif');
 assertContains(app, 'applyBreederAccessUI', 'Accès Pablo Pro réservé');
 assertContains(app, 'submitBreederAccessRequest', 'Demande accès éleveur');
+assertContains(app, 'runTransaction(db', 'Cession atomique');
+assertContains(app, 'CESSION_ALREADY_CLAIMED', 'Cession sans double attribution');
+assertContains(app, 'cession_${cessionId}', 'Import cession idempotent');
+assertContains(firestoreRules, 'request.resource.data.keys().hasAll', 'Validation serveur des demandes éleveur');
+
 assertContains(app, 'function renderDashboardOverview()', 'Synthèse tableau de bord');
 assertContains(app, 'pablo-dashboard-overview', 'Synthèse tableau de bord');
 assertContains(firestoreRules, 'affectedKeys().hasOnly', 'Cession : champs de revendication limités');
