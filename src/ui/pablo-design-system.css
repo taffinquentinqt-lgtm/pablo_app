@@ -262,3 +262,27 @@ button:focus-visible, [role="button"]:focus-visible, input:focus-visible, select
 .pablo-connect-privacy strong { color:var(--text); font-size:12px; }
 .pablo-connect-privacy p { margin:5px 0 0; color:var(--text-sub); font-size:11px; line-height:1.6; }
 @media(max-width:760px) { .pablo-connect-hero { grid-template-columns:1fr; gap:15px; } .pablo-connect-symbol { width:54px; height:54px; border-radius:16px; } .pablo-connect-grid { grid-template-columns:1fr; } .pablo-connect-card { padding:16px; } }
+
+
+/* Accès vérifié à Pablo Pro */
+.pablo-pro-access-gate { max-width: 760px; margin: 24px auto; }
+.pablo-pro-access-gate .card,
+.pablo-breeder-request-card { border: 1px solid var(--card-border); }
+.pablo-pro-access-icon {
+    width: 48px; height: 48px; display: grid; place-items: center;
+    margin-bottom: 16px; border-radius: 14px;
+    color: var(--gold-light); background: var(--gold-dim);
+    font-size: 19px;
+}
+.pablo-pro-access-gate h2 { margin: 8px 0; color: var(--text); font-family: 'Cormorant Garamond', serif; font-size: 30px; }
+.pablo-pro-access-gate p,
+.pablo-breeder-request-card > p { color: var(--text-sub); line-height: 1.65; }
+.pablo-pro-request-status { margin-top: 12px; color: var(--gold-light); font-size: 13px; }
+.pablo-pro-pending { margin-top: 12px; color: var(--gold-light); font-size: 13px; }
+.pablo-breeder-request-card form { display: grid; gap: 16px; margin-top: 16px; }
+.pablo-breeder-request-card form button { justify-self: start; }
+@media (max-width: 640px) {
+    .pablo-pro-access-gate { margin: 16px 0; }
+    .pablo-pro-access-gate h2 { font-size: 25px; }
+    .pablo-breeder-request-card form button { width: 100%; }
+}
