@@ -1,7 +1,9 @@
+import "./src/ui/pablo-design-system.css";
+
 // --- IMPORTS FIREBASE & CLOUD FIRESTORE ---
 import { initializeApp } from "firebase/app";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail } from "firebase/auth";
-import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteField } from "firebase/firestore";
+import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteField, runTransaction } from "firebase/firestore";
 import { getMessaging, getToken } from "firebase/messaging";
 import { callPabloChat } from "./src/services/pabloChatClient.mjs";
 import { callPabloAvatar } from "./src/services/pabloAvatarClient.mjs";
@@ -148,6 +150,118 @@ let healthExtras = {};
 let proHistory = { heats: [], matings: [] };
 let memoriesList = [];
 let gamification = { streak: 0, lastLogin: null, badges: [] };
+let breederAccess = false;
+let breederRequestStatus = 'none';
+
+function applyBreederAccessUI() {
+    const proScreen = document.getElementById('screen-pro');
+    if (proScreen) {
+        proScreen.querySelectorAll(':scope > *').forEach((element) => {
+            const isIntro = element.classList.contains('pablo-page-intro');
+            const isGate = element.id === 'pro-access-gate';
+            if (!isIntro && !isGate) element.hidden = !breederAccess;
+            if (isGate) element.hidden = breederAccess;
+        });
+    }
+
+    document.querySelectorAll('[data-breeder-nav]').forEach((element) => {
+        element.hidden = !breederAccess;
+        element.style.display = breederAccess ? '' : 'none';
+    });
+
+    const requestStatus = document.getElementById('breeder-request-status');
+    if (requestStatus) {
+        const messages = {
+            none: 'L’accès à Pablo Pro est réservé aux éleveurs dont le profil a été vérifié.',
+            pending: 'Votre demande a bien été envoyée. Elle est en attente de vérification.',
+            approved: 'Votre accès éleveur est activé.'
+        };
+        requestStatus.textContent = messages[breederRequestStatus] || messages.none;
+        requestStatus.dataset.state = breederRequestStatus;
+    }
+
+    const requestForm = document.getElementById('breeder-access-request-form');
+    if (requestForm) requestForm.hidden = breederRequestStatus === 'pending' || breederAccess;
+    const pendingNote = document.getElementById('breeder-request-pending');
+    if (pendingNote) pendingNote.hidden = breederRequestStatus !== 'pending' || breederAccess;
+}
+
+window.refreshBreederAccess = async function() {
+    if (!auth.currentUser) {
+        showToast('Connectez-vous pour vérifier votre accès.', '🔒', 'error');
+        return;
+    }
+    const button = document.getElementById('breeder-access-refresh');
+    if (button) { button.disabled = true; button.textContent = 'Vérification…'; }
+    try {
+        const [userDoc, requestDoc] = await Promise.all([
+            getDoc(doc(db, 'users', auth.currentUser.uid)),
+            getDoc(doc(db, 'breeder_access_requests', auth.currentUser.uid))
+        ]);
+        breederAccess = userDoc.exists() && userDoc.data()?.breederAccess === true;
+        breederRequestStatus = breederAccess
+            ? 'approved'
+            : (requestDoc.exists() ? (requestDoc.data()?.status || 'pending') : 'none');
+        applyBreederAccessUI();
+        if (breederAccess) {
+            showToast('Votre accès Pablo Pro est activé.', '✅');
+        } else {
+            showToast('Votre demande est toujours en attente de validation.', 'ℹ️');
+        }
+    } catch (error) {
+        console.error('Vérification accès éleveur impossible :', error);
+        showToast('Impossible de vérifier votre accès pour le moment.', '⚠️', 'error');
+    } finally {
+        if (button) { button.disabled = false; button.textContent = 'Vérifier mon accès'; }
+    }
+};
+
+window.submitBreederAccessRequest = async function(event) {
+    event?.preventDefault();
+    const user = auth.currentUser;
+    if (!user) {
+        showToast('Connectez-vous pour demander l’accès éleveur.', '🔒', 'error');
+        return;
+    }
+    if (breederAccess) {
+        showToast('Votre accès Pablo Pro est déjà actif.', '✅');
+        return;
+    }
+
+    const kennelName = document.getElementById('breeder-request-kennel')?.value.trim() || '';
+    const siren = document.getElementById('breeder-request-siren')?.value.trim() || '';
+    const department = document.getElementById('breeder-request-department')?.value.trim() || '';
+    const activity = document.getElementById('breeder-request-activity')?.value.trim() || '';
+
+    if (!kennelName || !department || !activity) {
+        showToast('Renseignez le nom de l’élevage, le département et votre activité.', '⚠️', 'error');
+        return;
+    }
+
+    const submit = document.getElementById('breeder-request-submit');
+    if (submit) { submit.disabled = true; submit.textContent = 'Envoi…'; }
+    try {
+        await setDoc(doc(db, 'breeder_access_requests', user.uid), {
+            uid: user.uid,
+            email: user.email || '',
+            displayName: user.displayName || '',
+            kennelName,
+            siren,
+            department,
+            activity,
+            status: 'pending',
+            createdAt: Date.now()
+        });
+        breederRequestStatus = 'pending';
+        applyBreederAccessUI();
+        showToast('Demande envoyée. Elle sera vérifiée avant activation.', '✅');
+    } catch (error) {
+        console.error('Demande accès éleveur impossible :', error);
+        showToast('Impossible d’envoyer la demande. Réessayez plus tard.', '⚠️', 'error');
+    } finally {
+        if (submit) { submit.disabled = false; submit.textContent = 'Envoyer ma demande'; }
+    }
+};
 
 let weightChartInstance = null;
 
@@ -310,6 +424,9 @@ onAuthStateChanged(auth, async (user) => {
             const userDocRef = doc(db, "users", user.uid);
             const userDoc    = await getDoc(userDocRef);
             const cloudData  = userDoc.exists() ? userDoc.data() : null;
+            breederAccess = cloudData?.breederAccess === true;
+            const breederRequest = await getDoc(doc(db, 'breeder_access_requests', user.uid));
+            breederRequestStatus = breederAccess ? 'approved' : (breederRequest.exists() ? (breederRequest.data()?.status || 'pending') : 'none');
             const loadCloud  = () => loadCloudDataIntoLocalStorage(cloudData);
 
             if (prevUid === user.uid) {
@@ -330,6 +447,7 @@ onAuthStateChanged(auth, async (user) => {
         if (typeof window.clarity === 'function')
             window.clarity('identify', user.uid, undefined, undefined, user.displayName || user.email || '');
 
+        applyBreederAccessUI();
         initApp();
 
         if (mainApp) {
@@ -340,6 +458,9 @@ onAuthStateChanged(auth, async (user) => {
         const _pending = localStorage.getItem('_pendingCession');
         if (_pending) claimCession(_pending);
     } else {
+        breederAccess = false;
+        breederRequestStatus = 'none';
+        applyBreederAccessUI();
         if (hasDemoAccess()) {
             showMainApp();
         } else {
@@ -576,7 +697,11 @@ function getProfileHealthScore(profile = petProfile, extras = healthExtras) {
 }
 
 function getTodayIsoDate() {
-    return new Date().toISOString().split('T')[0];
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
 }
 
 function getAgeMonthsFromBirthDate(value) {
@@ -787,6 +912,7 @@ function loadCurrentPetData() {
     initMemories();
     initGamification();
     initRegistre();
+    renderDashboardOverview();
 }
 
 window.deleteCurrentPet = function() {
@@ -1233,6 +1359,7 @@ window.addNewWeight = function() {
     updateWeightUI();
     renderWeightChart();
     document.getElementById('weight-input').value = '';
+    renderDashboardOverview();
 };
 
 function renderWeightChart() {
@@ -1283,11 +1410,82 @@ function renderWeightChart() {
     });
 }
 
+
+// ==========================================
+// TABLEAU DE BORD — SYNTHÈSE DU DOSSIER ANIMAL
+// ==========================================
+function renderDashboardOverview() {
+    const root = document.getElementById('pablo-dashboard-overview');
+    if (!root || !currentPetId) return;
+
+    const profileScore = getProfileHealthScore(petProfile, healthExtras);
+    const sortedWeights = [...(weightHistory || [])]
+        .filter(item => item?.date && Number(item.weight) > 0)
+        .sort((a, b) => new Date(a.date) - new Date(b.date));
+    const latestWeight = sortedWeights[sortedWeights.length - 1] || null;
+    const previousWeight = sortedWeights.length > 1 ? sortedWeights[sortedWeights.length - 2] : null;
+    const weightDelta = latestWeight && previousWeight
+        ? Number(latestWeight.weight) - Number(previousWeight.weight)
+        : null;
+    const latestMedical = [...(medicalEvents || [])]
+        .filter(item => item?.date)
+        .sort((a, b) => new Date(b.date) - new Date(a.date))[0] || null;
+    const healthAlerts = [
+        healthExtras?.allergies ? 'Allergies' : '',
+        healthExtras?.chronicConditions ? 'Suivi chronique' : '',
+        healthExtras?.recurringTreatment ? 'Traitement régulier' : ''
+    ].filter(Boolean);
+    const vetKnown = Boolean(healthExtras?.vetName || healthExtras?.vetPhone);
+    const weightLabel = latestWeight
+        ? `${Number(latestWeight.weight).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} kg`
+        : 'À renseigner';
+    const weightDate = latestWeight ? formatDateFr(latestWeight.date) : 'Aucune pesée enregistrée';
+    const trendLabel = weightDelta === null
+        ? 'Tendance non disponible'
+        : `${weightDelta > 0 ? '+' : ''}${weightDelta.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} kg depuis la pesée précédente`;
+    const profileHint = profileScore.score >= 85
+        ? 'Votre dossier contient les principaux repères.'
+        : `À compléter : ${profileScore.missing.slice(0, 3).join(', ')}`;
+    const alertMarkup = healthAlerts.length
+        ? `<span class="pablo-dashboard-alert"><i class="fa-solid fa-triangle-exclamation"></i> ${healthAlerts.map(escHtml).join(' · ')}</span>`
+        : '<span class="pablo-dashboard-muted"><i class="fa-solid fa-circle-check"></i> Aucun signalement renseigné</span>';
+
+    root.innerHTML = `
+        <section class="pablo-dashboard-card" aria-label="Synthèse du dossier de santé">
+            <div class="pablo-dashboard-card-head">
+                <div><span class="pablo-section-kicker">LE DOSSIER DE ${escHtml(petProfile.name || 'VOTRE ANIMAL')}</span><h2>Ses repères de santé</h2><p>Un aperçu fondé sur les informations enregistrées dans son carnet.</p></div>
+                <button type="button" class="pablo-dashboard-link" onclick="navigateTo('screen-carnet')">Ouvrir le carnet <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+            </div>
+            <div class="pablo-dashboard-grid">
+                <article class="pablo-dashboard-metric pablo-dashboard-profile">
+                    <div class="pablo-dashboard-metric-label"><i class="fa-solid fa-clipboard-check"></i> Profil renseigné</div>
+                    <div class="pablo-dashboard-progress-row"><strong>${profileScore.score}%</strong><span>${profileScore.completed}/${profileScore.total} repères</span></div>
+                    <div class="pablo-dashboard-progress" role="progressbar" aria-label="Complétude du profil" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${profileScore.score}"><span style="width:${profileScore.score}%"></span></div>
+                    <p>${escHtml(profileHint)}</p>
+                    <button type="button" class="pablo-dashboard-text-link" onclick="navigateTo('screen-profile')">Compléter son profil <i class="fa-solid fa-arrow-right"></i></button>
+                </article>
+                <article class="pablo-dashboard-metric">
+                    <div class="pablo-dashboard-metric-label"><i class="fa-solid fa-weight-scale"></i> Dernière pesée</div>
+                    <strong class="pablo-dashboard-value">${weightLabel}</strong>
+                    <p>${escHtml(weightDate)}</p>
+                    <span class="pablo-dashboard-muted">${escHtml(trendLabel)}</span>
+                </article>
+                <article class="pablo-dashboard-metric">
+                    <div class="pablo-dashboard-metric-label"><i class="fa-solid fa-notes-medical"></i> Carnet médical</div>
+                    <strong class="pablo-dashboard-value">${(medicalEvents || []).length} acte${(medicalEvents || []).length > 1 ? 's' : ''}</strong>
+                    <p>${latestMedical ? `Dernier : ${escHtml(latestMedical.type || 'Acte')} · ${escHtml(formatDateFr(latestMedical.date))}` : 'Aucun acte enregistré'}</p>
+                    <span class="pablo-dashboard-muted">${vetKnown ? 'Vétérinaire renseigné' : 'Vétérinaire à renseigner'}</span>
+                </article>
+            </div>
+            <div class="pablo-dashboard-alert-row">${alertMarkup}<span class="pablo-dashboard-muted">Les informations affichées proviennent de votre saisie.</span></div>
+        </section>`;
+}
+
 // ==========================================
 // TRACKERS QUOTIDIENS
 // ==========================================
 function initDailyTrackers() {
-    const today = new Date().toISOString().split('T')[0];
+    const today = getTodayIsoDate();
     dailyTrackers = getLocalData(currentPetId, 'daily', { water: 0, walk: 0, date: today });
     if (dailyTrackers.date !== today) {
         dailyTrackers = { water: 0, walk: 0, date: today };
@@ -1332,6 +1530,7 @@ window.addMedicalEvent = function() {
     renderMedicalHistory();
     renderReminders();
     document.getElementById('event-date').value = '';
+    renderDashboardOverview();
     showToast(`${type} enregistré !`, '✅');
 };
 
@@ -1356,6 +1555,7 @@ window.clearMedicalHistory = function() {
         saveLocalData(currentPetId, 'medical', medicalEvents);
         renderMedicalHistory();
         renderReminders();
+        renderDashboardOverview();
     });
 };
 
@@ -1401,17 +1601,22 @@ function renderReminders() {
     const today = new Date();
     const items = [];
 
+    const careWithoutHistory = [];
     Object.entries(CARE_RULES).forEach(([type, rule]) => {
         const lastDate = getLastCareDate(type);
-        const daysSince = lastDate ? getDaysBetween(today, lastDate) : null;
-        const daysLeft = lastDate ? rule.days - daysSince : -1;
-        if (!lastDate || daysLeft < 0) {
+        if (!lastDate) {
+            careWithoutHistory.push(type);
+            return;
+        }
+        const daysSince = getDaysBetween(today, lastDate);
+        const daysLeft = rule.days - daysSince;
+        if (daysLeft < 0) {
             items.push({
                 level: 'danger',
                 icon: rule.icon,
-                title: `${type} requis`,
-                detail: `Dernier acte : ${lastDate ? lastDate.toLocaleDateString('fr-FR') : 'jamais'}`,
-                badge: 'A faire',
+                title: `${type} à vérifier`,
+                detail: `Dernier acte enregistré : ${lastDate.toLocaleDateString('fr-FR')}`,
+                badge: 'En retard',
                 badgeClass: 'badge-danger',
                 priority: 1
             });
@@ -1427,6 +1632,18 @@ function renderReminders() {
             });
         }
     });
+
+    if (careWithoutHistory.length > 0) {
+        items.push({
+            level: 'gold',
+            icon: 'fa-clipboard-list',
+            title: 'Historique de soins à renseigner',
+            detail: `Aucune date enregistrée pour : ${careWithoutHistory.join(', ')}. Vérifiez le carnet ou les conseils de votre vétérinaire.`,
+            badge: 'À vérifier',
+            badgeClass: 'badge-gold',
+            priority: 3
+        });
+    }
 
     const profileScore = getProfileHealthScore(petProfile, healthExtras);
     if (profileScore.score < 70) {
@@ -1885,6 +2102,10 @@ window.askPreset = function(questionText) {
 // NAVIGATION
 // ==========================================
 window.navigateTo = function(screenId) {
+    if (screenId === 'screen-pro' && !breederAccess) {
+        showToast('Pablo Pro est réservé aux éleveurs vérifiés.', '🔒', 'error');
+        screenId = 'screen-profile';
+    }
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     const target = document.getElementById(screenId);
     if (target) target.classList.add('active');
@@ -1898,10 +2119,11 @@ window.navigateTo = function(screenId) {
 
     const titles = {
         'screen-home':   "Vue d'ensemble",
-        'screen-carnet':  "Carnet de Santé & Suivi",
-        'screen-chat':   "Hey Pablo",
-        'screen-pro':     "Officiel & Élevage",
-        'screen-tools':   "Outils & Souvenirs",
+        'screen-carnet':  "Santé & carnet",
+        'screen-chat':   "Assistant Pablo",
+        'screen-pro':     "Pablo Pro",
+        'screen-connect': "Pablo Connect",
+        'screen-tools':   "Outils & souvenirs",
         'screen-profile': "Configuration du Profil"
     };
     const titleEl = document.getElementById('page-title');
@@ -1990,6 +2212,7 @@ window.saveEmergencyContacts = function() {
     };
     saveLocalData(currentPetId, 'healthExtras', healthExtras);
     refreshEmergencySummary();
+    renderDashboardOverview();
 };
 
 window.updateKibbleDaysAlert = function updateKibbleDaysAlert() {
@@ -2393,24 +2616,46 @@ async function showPendingCessionBanner(cessionId) {
 async function claimCession(cessionId) {
     if (!cessionId || !auth.currentUser) return;
     try {
-        const ref  = doc(db, 'cessions', cessionId);
-        const snap = await getDoc(ref);
-        if (!snap.exists()) { localStorage.removeItem('_pendingCession'); cleanCessionUrl(); return; }
-        const d = snap.data() || {};
-
-        if (d.claimed) {
-            showToast("Ce carnet a déjà été récupéré.", "⚠️", "error");
-            localStorage.removeItem('_pendingCession'); cleanCessionUrl();
-            return;
-        }
+        const ref = doc(db, 'cessions', cessionId);
+        const currentUid = auth.currentUser.uid;
+        const d = await runTransaction(db, async (transaction) => {
+            const snap = await transaction.get(ref);
+            if (!snap.exists()) throw new Error('CESSION_NOT_FOUND');
+            const data = snap.data() || {};
+            if (data.claimed === true && data.claimedBy !== currentUid) {
+                throw new Error('CESSION_ALREADY_CLAIMED');
+            }
+            if (data.claimed !== true) {
+                transaction.update(ref, {
+                    claimed: true,
+                    claimedBy: currentUid,
+                    claimedAt: Date.now()
+                });
+            }
+            return data;
+        });
 
         const p = d.puppy || {};
         const petName = p.name || 'Mon chien';
+        const newId = `cession_${cessionId}`;
 
-        const newId = 'pet_' + Date.now();
-        petsList.push({ id: newId, name: petName });
-        localStorage.setItem('app_pets_list', JSON.stringify(petsList));
-        saveCloudFields({ app_pets_list: petsList, current_pet_id: newId });
+        const alreadyListed = petsList.some(pet => String(pet.id) === newId);
+        const existingProfile = getLocalData(newId, 'profile', null);
+        if (!alreadyListed) {
+            petsList.push({ id: newId, name: petName });
+            localStorage.setItem('app_pets_list', JSON.stringify(petsList));
+            saveCloudFields({ app_pets_list: petsList, current_pet_id: newId });
+        }
+
+        if (existingProfile) {
+            localStorage.removeItem('_pendingCession');
+            cleanCessionUrl();
+            const existingBanner = document.getElementById('cession-banner');
+            if (existingBanner) existingBanner.remove();
+            switchPet(newId);
+            showToast(`Le carnet de ${petName} est déjà dans votre espace.`, '✅');
+            return;
+        }
 
         let age = 0;
         if (p.birthDate) {
@@ -2432,7 +2677,7 @@ async function claimCession(cessionId) {
         saveLocalData(newId, 'medical',      importedActs);
 
         saveLocalData(newId, 'education',    {});
-        saveLocalData(newId, 'daily',        { water: 0, walk: 0, date: new Date().toISOString().split('T')[0] });
+        saveLocalData(newId, 'daily',        { water: 0, walk: 0, date: getTodayIsoDate() });
         saveLocalData(newId, 'chat',         [{ sender: 'bot', text: `Wouf ! Je suis l'assistant de ${petName}. Comment puis-je aider ?` }]);
         saveLocalData(newId, 'budget',       []);
         saveLocalData(newId, 'proData',      { gender: p.sex || 'Non spécifié', chip: p.chip || '', lof: '', pedigree: '', breederAffixe: d.breeder?.affixe || '', sire: p.sire || '', dam: p.dam || '' });
@@ -2442,10 +2687,6 @@ async function claimCession(cessionId) {
         saveLocalData(newId, 'proHistory',   { heats: [], matings: [] });
         saveLocalData(newId, 'memories',     []);
         saveLocalData(newId, 'gamification', { streak: 0, lastLogin: null, badges: [] });
-
-        try {
-            await updateDoc(ref, { claimed: true, claimedBy: auth.currentUser.uid, claimedAt: Date.now() });
-        } catch (e) { console.warn('Maj claim (non bloquant) :', e); }
 
         localStorage.removeItem('_pendingCession');
         cleanCessionUrl();

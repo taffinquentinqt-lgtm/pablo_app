@@ -74,19 +74,19 @@
            Inspired by high-end dog breed magazines & Hermès identity
         ============================================================ */
         :root {
-            --bg:            #0d0b07;
-            --bg-alt:        #141009;
-            --bg-elevated:   #1c1710;
-            --card:          #181309;
-            --card-border:   #2a2215;
-            --card-hover:    #1f1a0e;
-            --text:          #f0e8d8;
-            --text-sub:      #b8a88a;
-            --text-muted:    #9b8b70;
-            --gold:          #c8922a;
-            --gold-light:    #e8b84b;
-            --gold-dim:      rgba(200,146,42,0.12);
-            --gold-border:   rgba(200,146,42,0.22);
+            --bg:            #171916;
+            --bg-alt:        #1d211b;
+            --bg-elevated:   #292e26;
+            --card:          #242820;
+            --card-border:   #394034;
+            --card-hover:    #2d332a;
+            --text:          #f1ede4;
+            --text-sub:      #c3c0b5;
+            --text-muted:    #9a9d8f;
+            --gold:          #ad8b59;
+            --gold-light:    #c5a46d;
+            --gold-dim:      rgba(197,164,109,0.13);
+            --gold-border:   rgba(197,164,109,0.25);
             --danger:        #e05252;
             --danger-dim:    rgba(224,82,82,0.1);
             --success:       #52c97a;
@@ -107,19 +107,19 @@
 
         /* Light mode */
         .light-mode {
-            --bg:            #faf6ef;
-            --bg-alt:        #f3ece0;
-            --bg-elevated:   #ede4d3;
+            --bg:            #f5f4ee;
+            --bg-alt:        #ecefe7;
+            --bg-elevated:   #e4e9df;
             --card:          #ffffff;
-            --card-border:   #e8dfc8;
-            --card-hover:    #fdf8f2;
-            --text:          #1a1208;
-            --text-sub:      #6b5038;
-            --text-muted:    #9a8470;
-            --gold:          #a87020;
-            --gold-light:    #c8922a;
-            --gold-dim:      rgba(168,112,32,0.1);
-            --gold-border:   rgba(168,112,32,0.22);
+            --card-border:   #dce2d6;
+            --card-hover:    #f8faf5;
+            --text:          #20251e;
+            --text-sub:      #596354;
+            --text-muted:    #818a7d;
+            --gold:          #987747;
+            --gold-light:    #ad8b59;
+            --gold-dim:      rgba(173,139,89,0.11);
+            --gold-border:   rgba(173,139,89,0.23);
         }
 
         /* ============================================================
@@ -1648,6 +1648,10 @@
         }
         .nav-item i { font-size: 18px; }
         .nav-item.active { color: var(--gold); }
+        @media (max-width: 380px) {
+            .nav-item { font-size: 8px; letter-spacing: 0; }
+            .nav-item i { font-size: 16px; }
+        }
 
         /* ============================================================
            TOAST
@@ -2393,21 +2397,26 @@
                 </button>
             </div>
 
-            <ul class="sidebar-nav">
+            <ul class="sidebar-nav" aria-label="Navigation principale">
+                <li class="nav-group-label">MON ESPACE</li>
                 <li class="active" onclick="navigateTo('screen-home')">
-                    <i class="fa-solid fa-house"></i> Accueil
+                    <i class="fa-solid fa-house"></i> Vue d'ensemble
                 </li>
                 <li onclick="navigateTo('screen-carnet')">
-                    <i class="fa-solid fa-book-medical"></i> Carnet de Suivi
+                    <i class="fa-solid fa-heart-pulse"></i> Santé &amp; carnet
                 </li>
                 <li onclick="navigateTo('screen-chat')">
-                    <i class="fa-solid fa-comment-medical"></i> Hey Pablo
-                </li>
-                <li onclick="navigateTo('screen-pro')">
-                    <i class="fa-solid fa-award"></i> Élevage &amp; Officiel
+                    <i class="fa-solid fa-sparkles"></i> Assistant Pablo
                 </li>
                 <li onclick="navigateTo('screen-tools')">
-                    <i class="fa-solid fa-toolbox"></i> Outils &amp; Souvenirs
+                    <i class="fa-solid fa-layer-group"></i> Outils &amp; souvenirs
+                </li>
+                <li class="nav-group-label nav-group-label--spaced">ESPACE PROFESSIONNEL</li>
+                <li data-breeder-nav hidden onclick="navigateTo('screen-pro')">
+                    <i class="fa-solid fa-award"></i> Pablo Pro
+                </li>
+                <li onclick="navigateTo('screen-connect')">
+                    <i class="fa-solid fa-handshake"></i> Pablo Connect
                 </li>
             </ul>
 
@@ -2467,6 +2476,24 @@
                 =================================== -->
                 <div id="screen-home" class="screen active">
 
+                    <section class="pablo-welcome-panel" aria-label="Bienvenue sur Pablo">
+                        <div class="pablo-welcome-copy">
+                            <span class="pablo-eyebrow"><span class="pablo-eyebrow-dot"></span> LE BIEN-ÊTRE DE VOTRE ANIMAL</span>
+                            <h1>Tout va bien pour <em class="dynamic-pet-name">votre compagnon</em> ?</h1>
+                            <p>Retrouvez son suivi, ses habitudes et les prochaines étapes importantes au même endroit.</p>
+                            <div class="pablo-welcome-actions">
+                                <button class="pablo-primary-action" type="button" onclick="navigateTo('screen-carnet')"><i class="fa-solid fa-heart-pulse"></i> Ouvrir son carnet</button>
+                                <button class="pablo-secondary-action" type="button" onclick="navigateTo('screen-chat')"><i class="fa-regular fa-comment-dots"></i> Parler à Pablo</button>
+                            </div>
+                        </div>
+                        <div class="pablo-welcome-mark" aria-hidden="true">
+                            <span class="pablo-mark-orbit pablo-mark-orbit--one"></span>
+                            <span class="pablo-mark-orbit pablo-mark-orbit--two"></span>
+                            <span class="pablo-mark-paw"><i class="fa-solid fa-paw"></i></span>
+                            <span class="pablo-mark-caption">SANTÉ · BIEN-ÊTRE · LIEN</span>
+                        </div>
+                    </section>
+
                     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
                         <div class="home-greeting">
                             <h2>Bonjour, Maître 👋</h2>
@@ -2486,8 +2513,19 @@
                         <div id="breed-advice-content" class="breed-advice-content"></div>
                     </div>
 
+                    <div id="pablo-dashboard-overview"></div>
+
+                    <section class="pablo-section-heading" aria-label="Suivi quotidien">
+                        <div>
+                            <span class="pablo-section-kicker">VOTRE QUOTIDIEN</span>
+                            <h2>Les essentiels du jour</h2>
+                            <p>Un aperçu simple des habitudes à suivre.</p>
+                        </div>
+                        <span class="pablo-section-date"><i class="fa-regular fa-calendar"></i> Aujourd'hui</span>
+                    </section>
+
                     <!-- Daily trackers -->
-                    <div class="g2" style="margin-bottom:8px;">
+                    <div class="g2 pablo-daily-trackers" style="margin-bottom:8px;">
                         <div class="stat-card">
                             <div>
                                 <div class="stat-label">Hydratation <span class="tooltip-wrap"><span class="tooltip-icon">?</span><span class="tooltip-box">Objectif : 50 à 70 ml par kg de poids corporel par jour. Augmentez par temps chaud ou après l'effort.</span></span></div>
@@ -2517,14 +2555,33 @@
                             </div>
                         </div>
                     </div>
-                    <button class="btn btn-outline btn-full btn-sm" onclick="resetDailyTrackers()" style="margin-bottom:22px;">
+                    <button class="btn btn-outline btn-full btn-sm pablo-reset-trackers" onclick="resetDailyTrackers()" style="margin-bottom:22px;">
                         <i class="fa-solid fa-rotate-left"></i> Réinitialiser les trackers
                     </button>
+
+                    <section class="pablo-shortcuts" aria-label="Accès rapides">
+                        <button class="pablo-shortcut" type="button" onclick="navigateTo('screen-carnet')">
+                            <span class="pablo-shortcut-icon"><i class="fa-solid fa-notes-medical"></i></span>
+                            <span><strong>Suivi santé</strong><small>Consulter le carnet</small></span>
+                            <i class="fa-solid fa-arrow-up-right-from-square pablo-shortcut-arrow"></i>
+                        </button>
+                        <button class="pablo-shortcut" type="button" onclick="navigateTo('screen-chat')">
+                            <span class="pablo-shortcut-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                            <span><strong>Demander à Pablo</strong><small>Obtenir un conseil</small></span>
+                            <i class="fa-solid fa-arrow-up-right-from-square pablo-shortcut-arrow"></i>
+                        </button>
+                        <button data-breeder-nav hidden class="pablo-shortcut" type="button" onclick="navigateTo('screen-pro')">
+                            <span class="pablo-shortcut-icon"><i class="fa-solid fa-paw"></i></span>
+                            <span><strong>Espace Pro</strong><small>Gérer votre élevage</small></span>
+                            <i class="fa-solid fa-arrow-up-right-from-square pablo-shortcut-arrow"></i>
+                        </button>
+                    </section>
 
                     <div class="section-sep">
                         <span class="section-sep-text"><i class="fa-solid fa-calendar-check"></i> Agenda &amp; Rappels</span>
                         <div class="section-sep-line"></div>
                     </div>
+                    <p class="pablo-reminders-note"><i class="fa-solid fa-circle-info"></i> Les échéances sont des repères d'organisation, pas des prescriptions. Confirmez les intervalles adaptés à votre animal avec votre vétérinaire.</p>
                     <div id="dynamic-reminders-list"></div>
                 </div>
 
@@ -2532,6 +2589,12 @@
                      SCREEN: CARNET DE SUIVI
                 =================================== -->
                 <div id="screen-carnet" class="screen">
+                    <section class="pablo-page-intro">
+                        <span class="pablo-section-kicker">ESPACE PROPRIÉTAIRE</span>
+                        <h1>Le carnet de <em class="dynamic-pet-name">votre compagnon</em></h1>
+                        <p>Les informations essentielles de sa santé, de son alimentation et de son suivi, réunies au même endroit.</p>
+                        <div class="pablo-page-meta"><span><i class="fa-solid fa-shield-heart"></i> Dossier personnel</span><span><i class="fa-solid fa-cloud"></i> Synchronisation selon votre connexion</span></div>
+                    </section>
 
                     <div class="section-sep">
                         <span class="section-sep-text"><i class="fa-solid fa-heart-pulse"></i> Santé &amp; Nutrition</span>
@@ -2722,6 +2785,12 @@
                      SCREEN: CHAT
                 =================================== -->
                 <div id="screen-chat" class="screen">
+                    <section class="pablo-page-intro pablo-page-intro--compact">
+                        <span class="pablo-section-kicker">VOTRE ASSISTANT</span>
+                        <h1>Hey Pablo<span class="pablo-title-dot">.</span></h1>
+                        <p>Posez vos questions sur le quotidien, le comportement et le bien-être de votre compagnon.</p>
+                        <div class="pablo-page-meta"><span><i class="fa-solid fa-sparkles"></i> Assistant IA</span><span><i class="fa-solid fa-user-shield"></i> Ne remplace pas un vétérinaire</span></div>
+                    </section>
                     <div class="chat-wrapper">
                         <div class="messages-box" id="chat-messages-container"></div>
                         <div class="chat-input-bar">
@@ -2747,6 +2816,22 @@
                      SCREEN: PRO / ÉLEVAGE
                 =================================== -->
                 <div id="screen-pro" class="screen">
+                    <section class="pablo-page-intro">
+                        <span class="pablo-section-kicker">ESPACE PROFESSIONNEL</span>
+                        <h1>Pablo Pro<span class="pablo-title-dot">.</span></h1>
+                        <p>Centralisez les informations de votre élevage, les documents et le suivi de vos portées.</p>
+                        <div class="pablo-page-meta"><span><i class="fa-solid fa-folder-open"></i> Gestion d'élevage</span><span><i class="fa-solid fa-file-shield"></i> Vos données restent privées</span></div>
+                    </section>
+                    <div id="pro-access-gate" class="pablo-pro-access-gate" hidden>
+                        <div class="card">
+                            <div class="pablo-pro-access-icon"><i class="fa-solid fa-lock"></i></div>
+                            <span class="pablo-section-kicker">ACCÈS RESTREINT</span>
+                            <h2>Un espace réservé aux éleveurs vérifiés.</h2>
+                            <p>Pablo Pro rassemble les outils de gestion d’élevage. Pour préserver cet espace professionnel, chaque demande d’accès est examinée avant activation.</p>
+                            <p class="pablo-pro-request-status">L’accès est accordé après vérification de votre demande.</p>
+                        </div>
+                    </div>
+
 
                     <!-- Badge MODE ÉLEVEUR -->
                     <div class="breeder-mode-badge">
@@ -3075,6 +3160,11 @@
                      SCREEN: OUTILS & SOUVENIRS
                 =================================== -->
                 <div id="screen-tools" class="screen">
+                    <section class="pablo-page-intro pablo-page-intro--compact">
+                        <span class="pablo-section-kicker">LE QUOTIDIEN &amp; LES SOUVENIRS</span>
+                        <h1>Outils &amp; souvenirs<span class="pablo-title-dot">.</span></h1>
+                        <p>Préparez vos déplacements et gardez une trace des moments qui comptent.</p>
+                    </section>
 
                     <!-- Valise -->
                     <div class="card">
@@ -3182,6 +3272,26 @@
                      SCREEN: PROFIL / CONFIG
                 =================================== -->
                 <div id="screen-profile" class="screen">
+                    <section class="pablo-page-intro pablo-page-intro--compact">
+                        <span class="pablo-section-kicker">VOTRE COMPTE</span>
+                        <h1>Profil &amp; paramètres<span class="pablo-title-dot">.</span></h1>
+                        <p>Gérez les informations de votre compagnon et les préférences de votre espace.</p>
+                    </section>
+                    <section class="card pablo-breeder-request-card" id="breeder-request-card">
+                        <div class="card-title"><i class="fa-solid fa-award"></i> Espace éleveur — Pablo Pro</div>
+                        <p>Vous êtes éleveur ? Demandez l’activation de votre espace professionnel. Chaque demande est vérifiée avant l’ouverture des fonctionnalités.</p>
+                        <form id="breeder-access-request-form" onsubmit="submitBreederAccessRequest(event)">
+                            <div class="g2">
+                                <div><label class="form-label" for="breeder-request-kennel">Nom de l’élevage / affixe *</label><input id="breeder-request-kennel" required maxlength="120" autocomplete="organization"></div>
+                                <div><label class="form-label" for="breeder-request-siren">N° SIREN / SIRET (si applicable)</label><input id="breeder-request-siren" maxlength="20" inputmode="numeric"></div>
+                                <div><label class="form-label" for="breeder-request-department">Département d’activité *</label><input id="breeder-request-department" required maxlength="80" placeholder="Ex. : 59 — Nord"></div>
+                                <div><label class="form-label" for="breeder-request-activity">Activité d’élevage *</label><input id="breeder-request-activity" required maxlength="160" placeholder="Espèce, races, activité…"></div>
+                            </div>
+                            <button class="btn btn-gold" id="breeder-request-submit" type="submit">Envoyer ma demande</button>
+                        </form>
+                        <div id="breeder-request-pending" class="pablo-pro-pending" hidden><span><i class="fa-solid fa-hourglass-half"></i> Votre demande est en cours de vérification.</span><button type="button" id="breeder-access-refresh" class="btn btn-outline btn-sm" onclick="refreshBreederAccess()">Vérifier mon accès</button></div>
+                        <p id="breeder-request-status" class="pablo-pro-request-status" aria-live="polite">L’accès à Pablo Pro est réservé aux éleveurs dont le profil a été vérifié.</p>
+                    </section>
                     <div class="card">
                         <div class="avatar-uploader" onclick="document.getElementById('file-upload-input').click()">
                             <i class="fa-solid fa-camera" style="position:relative; z-index:1;"></i>
@@ -3307,6 +3417,25 @@
                     </div>
                 </div>
 
+                <div id="screen-connect" class="screen">
+                    <section class="pablo-page-intro">
+                        <span class="pablo-section-kicker">L'ÉCOSYSTÈME PABLO</span>
+                        <h1>Pablo Connect<span class="pablo-title-dot">.</span></h1>
+                        <p>Le point de rencontre entre les propriétaires et les professionnels qui accompagnent les animaux.</p>
+                        <div class="pablo-page-meta"><span><i class="fa-solid fa-lock"></i> Partage sur autorisation</span><span><i class="fa-solid fa-user-check"></i> Vous gardez le contrôle</span></div>
+                    </section>
+                    <div class="pablo-connect-hero">
+                        <div class="pablo-connect-symbol"><i class="fa-solid fa-link"></i></div>
+                        <div><span class="pablo-section-kicker">CONSTRUIRE LE LIEN</span><h2>Un dossier. Les bons professionnels. Votre accord.</h2><p>Pablo Connect est en cours de construction. L'objectif : vous permettre de trouver des professionnels, de leur adresser une demande et de partager uniquement les informations de votre animal que vous choisissez.</p><span class="pablo-connect-status"><span></span> Préparation de l'espace</span></div>
+                    </div>
+                    <div class="pablo-connect-grid">
+                        <article class="pablo-connect-card"><span class="pablo-connect-card-icon"><i class="fa-solid fa-stethoscope"></i></span><h3>Vétérinaires</h3><p>Retrouver les professionnels de santé animale et préparer le partage d'un dossier.</p></article>
+                        <article class="pablo-connect-card"><span class="pablo-connect-card-icon"><i class="fa-solid fa-graduation-cap"></i></span><h3>Éducation &amp; comportement</h3><p>Identifier les accompagnements adaptés et faciliter les échanges.</p></article>
+                        <article class="pablo-connect-card"><span class="pablo-connect-card-icon"><i class="fa-solid fa-bowl-food"></i></span><h3>Nutrition &amp; bien-être</h3><p>Accéder à des expertises complémentaires autour du quotidien de votre animal.</p></article>
+                    </div>
+                    <div class="pablo-connect-privacy"><i class="fa-solid fa-shield-halved"></i><div><strong>Vos données ne seront jamais ouvertes par défaut.</strong><p>Le partage devra être limité à un animal, à des informations précises et à une durée définie, avec possibilité de révocation.</p></div></div>
+                </div>
+
             </div><!-- /screens-wrap -->
 
             <!-- MOBILE NAV -->
@@ -3321,11 +3450,14 @@
                     <button class="nav-item" onclick="navigateTo('screen-chat')" aria-label="Assistant Pablo">
                         <i class="fa-solid fa-comment-medical"></i>Pablo
                     </button>
-                    <button class="nav-item" onclick="navigateTo('screen-pro')" aria-label="Élevage et officiel">
+                    <button data-breeder-nav hidden class="nav-item" onclick="navigateTo('screen-pro')" aria-label="Élevage et officiel">
                         <i class="fa-solid fa-award"></i>Élevage
                     </button>
                     <button class="nav-item" onclick="navigateTo('screen-tools')" aria-label="Outils et souvenirs">
                         <i class="fa-solid fa-toolbox"></i>Outils
+                    </button>
+                    <button class="nav-item" onclick="navigateTo('screen-connect')" aria-label="Pablo Connect">
+                        <i class="fa-solid fa-handshake"></i>Connect
                     </button>
                 </div>
             </nav>
