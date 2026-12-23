@@ -60,6 +60,7 @@ assertContains(avatarApi, 'enforceRateLimit', 'Le proxy avatar IA');
 assert.ok(!avatarApi.includes('Access-Control-Allow-Origin", "*"'), 'Le proxy avatar IA ne doit pas ouvrir CORS a tout le monde.');
 
 const app = read('app.js');
+const firestoreRules = read('firestore.rules');
 const chatClient = read('src/services/pabloChatClient.mjs');
 const avatarClient = read('src/services/pabloAvatarClient.mjs');
 assertContains(app, 'formatHeyPabloMessage', 'app.js');
@@ -120,7 +121,7 @@ assertContains(app, 'applyBreederAccessUI', 'Accès Pablo Pro réservé');
 assertContains(app, 'submitBreederAccessRequest', 'Demande accès éleveur');
 assertContains(app, 'function renderDashboardOverview()', 'Synthèse tableau de bord');
 assertContains(app, 'pablo-dashboard-overview', 'Synthèse tableau de bord');
-assertContains(app, 'affectedKeys().hasOnly', 'Cession : champs de revendication limités');
+assertContains(firestoreRules, 'affectedKeys().hasOnly', 'Cession : champs de revendication limités');
 assertContains(app, 'careWithoutHistory', 'Rappels sans fausse échéance');
 assertContains(app, 'function getTodayIsoDate()', 'Dates locales');
 assertContains(app, 'getTodayIsoDate();', 'Trackers date locale');
