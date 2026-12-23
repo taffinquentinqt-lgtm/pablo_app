@@ -116,6 +116,13 @@ assertContains(indexHtml, 'magic-avatar-result', 'Avatar magique actif');
 assertContains(indexHtml, 'magic-avatar-style', 'Avatar IA premium');
 assertContains(indexHtml, "La photo est envoyée à OpenAI", 'Consentement avatar IA');
 assertContains(indexHtml, 'useMagicAvatarAsProfile()', 'Avatar magique actif');
+assertContains(app, 'applyBreederAccessUI', 'Accès Pablo Pro réservé');
+assertContains(app, 'submitBreederAccessRequest', 'Demande accès éleveur');
+assertContains(html, 'id="pro-access-gate"', 'Verrou espace éleveur');
+assertContains(html, 'data-breeder-nav hidden', 'Navigation espace éleveur masquée');
+assertContains(rules, "match /breeder_access_requests/{uid}", 'Demandes accès éleveur');
+assertContains(rules, 'request.resource.data.get(\'breederAccess\', false) == resource.data.get(\'breederAccess\', false)', 'Rôle éleveur non modifiable par le client');
+
 const seoPages = [
     'carnet-sante-chien-numerique',
     'rappel-vaccin-chien',
