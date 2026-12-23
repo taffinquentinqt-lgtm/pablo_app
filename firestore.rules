@@ -10,8 +10,32 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
+    function isVerifiedBreeder() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.breederAccess == true;
+    }
+
     match /users/{uid} {
-      allow read, create, update, delete: if isOwner(uid);
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && !request.resource.data.keys().hasAny(['breederAccess', 'accountRole', 'role']);
+      allow update: if isOwner(uid)
+        && request.resource.data.get('breederAccess', false) == resource.data.get('breederAccess', false)
+        && request.resource.data.get('accountRole', '') == resource.data.get('accountRole', '')
+        && request.resource.data.get('role', '') == resource.data.get('role', '');
+      allow delete: if isOwner(uid);
+    }
+
+    match /breeder_access_requests/{uid} {
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'kennelName', 'siren',
+          'department', 'activity', 'status', 'createdAt'
+        ]);
+      allow read: if isOwner(uid);
+      allow update, delete: if false;
     }
 
     match /fiches_publiques/{uid} {
@@ -31,9 +55,12 @@ service cloud.firestore {
     }
 
     match /cessions/{cessionId} {
-      allow create: if signedIn()
+      allow create: if isVerifiedBreeder()
         && request.resource.data.breeder.uid == request.auth.uid;
-      allow read: if signedIn();
+      allow read: if signedIn()
+        && (resource.data.breeder.uid == request.auth.uid
+          || resource.data.claimedBy == request.auth.uid
+          || resource.data.claimed == false);
       allow update: if signedIn()
         && resource.data.claimed != true
         && request.resource.data.claimed == true
