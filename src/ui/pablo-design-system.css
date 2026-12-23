@@ -323,3 +323,7 @@ button:focus-visible, [role="button"]:focus-visible, input:focus-visible, select
     .pablo-dashboard-grid { grid-template-columns:1fr; }
     .pablo-dashboard-metric { padding:14px; }
 }
+
+
+.pablo-reminders-note { display:flex; align-items:flex-start; gap:8px; margin:10px 0 8px; color:var(--text-muted); font-size:11px; line-height:1.55; }
+.pablo-reminders-note i { margin-top:2px; color:var(--gold-light); flex-shrink:0; }
