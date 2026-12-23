@@ -1,3 +1,5 @@
+import "./src/ui/pablo-design-system.css";
+
 // --- IMPORTS FIREBASE & CLOUD FIRESTORE ---
 import { initializeApp } from "firebase/app";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail } from "firebase/auth";
