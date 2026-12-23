@@ -125,7 +125,7 @@ assertContains(firestoreRules, 'affectedKeys().hasOnly', 'Cession : champs de re
 assertContains(app, 'careWithoutHistory', 'Rappels sans fausse échéance');
 assertContains(app, 'function getTodayIsoDate()', 'Dates locales');
 assertContains(app, 'getTodayIsoDate();', 'Trackers date locale');
-assertContains(html, 'data-breeder-nav hidden class="pablo-shortcut"', 'Raccourci Pablo Pro restreint');
+assertContains(indexHtml, 'data-breeder-nav hidden class="pablo-shortcut"', 'Raccourci Pablo Pro restreint');
 
 assertContains(html, 'id="pablo-dashboard-overview"', 'Synthèse tableau de bord');
 
