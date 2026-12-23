@@ -118,6 +118,11 @@ assertContains(indexHtml, "La photo est envoyée à OpenAI", 'Consentement avata
 assertContains(indexHtml, 'useMagicAvatarAsProfile()', 'Avatar magique actif');
 assertContains(app, 'applyBreederAccessUI', 'Accès Pablo Pro réservé');
 assertContains(app, 'submitBreederAccessRequest', 'Demande accès éleveur');
+assertContains(app, 'function renderDashboardOverview()', 'Synthèse tableau de bord');
+assertContains(app, 'pablo-dashboard-overview', 'Synthèse tableau de bord');
+assertContains(app, 'affectedKeys().hasOnly', 'Cession : champs de revendication limités');
+assertContains(html, 'id="pablo-dashboard-overview"', 'Synthèse tableau de bord');
+
 assertContains(html, 'id="pro-access-gate"', 'Verrou espace éleveur');
 assertContains(html, 'data-breeder-nav hidden', 'Navigation espace éleveur masquée');
 assertContains(rules, "match /breeder_access_requests/{uid}", 'Demandes accès éleveur');
