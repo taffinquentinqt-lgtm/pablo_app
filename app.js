@@ -186,6 +186,36 @@ function applyBreederAccessUI() {
     if (pendingNote) pendingNote.hidden = breederRequestStatus !== 'pending' || breederAccess;
 }
 
+window.refreshBreederAccess = async function() {
+    if (!auth.currentUser) {
+        showToast('Connectez-vous pour vérifier votre accès.', '🔒', 'error');
+        return;
+    }
+    const button = document.getElementById('breeder-access-refresh');
+    if (button) { button.disabled = true; button.textContent = 'Vérification…'; }
+    try {
+        const [userDoc, requestDoc] = await Promise.all([
+            getDoc(doc(db, 'users', auth.currentUser.uid)),
+            getDoc(doc(db, 'breeder_access_requests', auth.currentUser.uid))
+        ]);
+        breederAccess = userDoc.exists() && userDoc.data()?.breederAccess === true;
+        breederRequestStatus = breederAccess
+            ? 'approved'
+            : (requestDoc.exists() ? (requestDoc.data()?.status || 'pending') : 'none');
+        applyBreederAccessUI();
+        if (breederAccess) {
+            showToast('Votre accès Pablo Pro est activé.', '✅');
+        } else {
+            showToast('Votre demande est toujours en attente de validation.', 'ℹ️');
+        }
+    } catch (error) {
+        console.error('Vérification accès éleveur impossible :', error);
+        showToast('Impossible de vérifier votre accès pour le moment.', '⚠️', 'error');
+    } finally {
+        if (button) { button.disabled = false; button.textContent = 'Vérifier mon accès'; }
+    }
+};
+
 window.submitBreederAccessRequest = async function(event) {
     event?.preventDefault();
     const user = auth.currentUser;
