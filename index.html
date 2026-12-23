@@ -2393,21 +2393,23 @@
                 </button>
             </div>
 
-            <ul class="sidebar-nav">
+            <ul class="sidebar-nav" aria-label="Navigation principale">
+                <li class="nav-group-label">MON ESPACE</li>
                 <li class="active" onclick="navigateTo('screen-home')">
-                    <i class="fa-solid fa-house"></i> Accueil
+                    <i class="fa-solid fa-house"></i> Vue d'ensemble
                 </li>
                 <li onclick="navigateTo('screen-carnet')">
-                    <i class="fa-solid fa-book-medical"></i> Carnet de Suivi
+                    <i class="fa-solid fa-heart-pulse"></i> Santé &amp; carnet
                 </li>
                 <li onclick="navigateTo('screen-chat')">
-                    <i class="fa-solid fa-comment-medical"></i> Hey Pablo
-                </li>
-                <li onclick="navigateTo('screen-pro')">
-                    <i class="fa-solid fa-award"></i> Élevage &amp; Officiel
+                    <i class="fa-solid fa-sparkles"></i> Assistant Pablo
                 </li>
                 <li onclick="navigateTo('screen-tools')">
-                    <i class="fa-solid fa-toolbox"></i> Outils &amp; Souvenirs
+                    <i class="fa-solid fa-layer-group"></i> Outils &amp; souvenirs
+                </li>
+                <li class="nav-group-label nav-group-label--spaced">ESPACE PROFESSIONNEL</li>
+                <li onclick="navigateTo('screen-pro')">
+                    <i class="fa-solid fa-award"></i> Pablo Pro
                 </li>
             </ul>
 
@@ -2469,7 +2471,7 @@
 
                     <section class="pablo-welcome-panel" aria-label="Bienvenue sur Pablo">
                         <div class="pablo-welcome-copy">
-                            <span class="pablo-eyebrow"><span class="pablo-eyebrow-dot"></span> VOTRE COMPAGNON AU QUOTIDIEN</span>
+                            <span class="pablo-eyebrow"><span class="pablo-eyebrow-dot"></span> LE BIEN-ÊTRE DE VOTRE ANIMAL</span>
                             <h1>Tout va bien pour <em class="dynamic-pet-name">votre compagnon</em> ?</h1>
                             <p>Retrouvez son suivi, ses habitudes et les prochaines étapes importantes au même endroit.</p>
                             <div class="pablo-welcome-actions">
@@ -2480,8 +2482,8 @@
                         <div class="pablo-welcome-mark" aria-hidden="true">
                             <span class="pablo-mark-orbit pablo-mark-orbit--one"></span>
                             <span class="pablo-mark-orbit pablo-mark-orbit--two"></span>
-                            <span class="pablo-mark-paw">✳</span>
-                            <span class="pablo-mark-caption">CARE · HEALTH · LIFE</span>
+                            <span class="pablo-mark-paw"><i class="fa-solid fa-paw"></i></span>
+                            <span class="pablo-mark-caption">SANTÉ · BIEN-ÊTRE · LIEN</span>
                         </div>
                     </section>
 
