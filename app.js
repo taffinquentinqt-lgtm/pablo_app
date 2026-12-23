@@ -1900,10 +1900,10 @@ window.navigateTo = function(screenId) {
 
     const titles = {
         'screen-home':   "Vue d'ensemble",
-        'screen-carnet':  "Carnet de Santé & Suivi",
-        'screen-chat':   "Hey Pablo",
-        'screen-pro':     "Officiel & Élevage",
-        'screen-tools':   "Outils & Souvenirs",
+        'screen-carnet':  "Santé & carnet",
+        'screen-chat':   "Assistant Pablo",
+        'screen-pro':     "Pablo Pro",
+        'screen-tools':   "Outils & souvenirs",
         'screen-profile': "Configuration du Profil"
     };
     const titleEl = document.getElementById('page-title');
